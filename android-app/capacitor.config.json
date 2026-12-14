@@ -1,0 +1,10 @@
+{
+  "appId": "kr.bunyangsucheop.app",
+  "appName": "분양수첩",
+  "webDir": "www",
+  "server": {
+    "url": "https://bunyang-sucheop.vercel.app",
+    "cleartext": false
+  },
+  "android": { "allowMixedContent": false }
+}

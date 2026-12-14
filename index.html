@@ -2368,6 +2368,7 @@ function vMore() {
     toolRow('site', '<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>', '현장 정보 · 기본 문구', '자료 문자에 들어갈 공개 가능한 정보') +
     toolRow('remindset', I_PIN, '방문 안내 문구', '"입구에서 ○○○ 찾아주세요" 내 문구') +
     toolRow('bcard', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4"/>', '온라인 명함 만들기', '현장명과 이름으로 명함 사진 만들기') +
+    crCard() +
     '<h2>내 설정</h2>' +
     '<div class="th-row"><span>🌗 화면 모드</span><div class="th-seg">' + [['auto', '폰 설정 따라'], ['light', '☀️ 밝게'], ['dark', '🌙 어둡게']].map(([k, l]) => '<button data-theme-set="' + k + '" aria-pressed="' + ((me.theme || 'auto') === k) + '">' + l + '</button>').join('') + '</div></div>' +
     toolRow('settings', I_USER, '내 정보 · 백업', '이름, 글씨 크기, 백업 받기·불러오기') +
@@ -3609,6 +3610,100 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'x_kw' || e.target.id === 'x_site') { S.set(e.target.id === 'x_kw' ? 'bs_kw' : 'bs_xs', e.target.value); }
 });
 document.addEventListener('change', (e) => { if (e.target.id === 'x_kw' || e.target.id === 'x_site') render(); });
+
+/* ===== 통화 녹음 자동 기록 (안드로이드 앱에서만) =====
+   갤럭시 통화 녹음 파일 이름에서 번호·이름을 읽어, 수첩에 있는 손님과 맞는 통화만 요약한다.
+   손님이 아닌 통화는 앱 밖으로 보내지 않는다. */
+const CR_NATIVE = () => !!(window.Capacitor && typeof window.Capacitor.nativePromise === 'function' && window.androidBridge);
+const crCall = (m, o) => window.Capacitor.nativePromise('CallRecordings', m, o || {});
+const CR_MAX = 4300000, CR_MIN_MS = 30000;
+let crBusy = false, crKeyWarned = false;
+function crKey(fn) {
+  let s = String(fn || '').replace(/\.[a-z0-9]{2,4}$/i, '').trim();
+  s = s.replace(/^(통화\s*녹음|call\s*recording)\s*/i, '');
+  s = s.replace(/[_\s-]*\d{6}[_\s-]\d{6}$/, '').replace(/[_\s-]*\d{14}$/, '').replace(/[_\s-]*\d{8}[_\s-]\d{6}$/, '');
+  return s.trim();
+}
+function crMatch(fn) {
+  const k = crKey(fn); if (!k) return null;
+  const inPar = k.match(/\(([\d\s+-]{9,})\)/);
+  const d = digits(inPar ? inPar[1] : k);
+  if (d.length >= 9) { const t = d.slice(-8); const hit = db.filter((c) => digits(c.phone).slice(-8) === t); if (hit.length === 1) return hit[0]; }
+  const nm = k.replace(/\(.*\)/, '').trim();
+  if (nm) { const hit = db.filter((c) => (c.name || '').trim() === nm); if (hit.length === 1) return hit[0]; }
+  return null;
+}
+function crApply(c, r, item) {
+  const f = r.fields || {};
+  const extra = [f.want && '관심 ' + f.want, f.budget && '예산 ' + f.budget, f.purpose, f.worry && '걱정: ' + f.worry, f.todo && '할 일: ' + f.todo].filter(Boolean).join(' · ');
+  const when = new Date(item.date); const hm = pad(when.getHours()) + ':' + pad(when.getMinutes());
+  c.logs.push({ d: (when.getMonth() + 1) + '/' + when.getDate() + ' ' + hm, t: '📞 통화 요약 · ' + (r.summary || '통화함') + (extra ? '\n' + extra : '') });
+  if (f.want && !c.want) c.want = f.want;
+  if (f.purpose && !c.purpose) c.purpose = f.purpose;
+  if (c.miss) delete c.miss;
+  const FLOW = ['통화함', '자료 보냄', '방문 약속', '방문함', '계약'];
+  if (f.visitDate && !['방문함', '계약'].includes(c.step)) { c.visitAt = f.visitDate + ' ' + (f.visitTime || '14:00'); c.step = '방문 약속'; }
+  else if (f.step && FLOW.indexOf(f.step) > FLOW.indexOf(c.step)) c.step = f.step;
+  if (f.callDate) { c.callAt = f.callDate; c.callTime = f.callTime || ''; }
+}
+async function crScan(manual) {
+  if (!CR_NATIVE() || crBusy) return;
+  if (!S.get('bs_cr_on', false)) return;
+  crBusy = true;
+  let n = 0;
+  try {
+    const acc = await crCall('checkAccess');
+    if (!acc || !acc.granted) { if (manual) toast('녹음 파일 읽기 허락이 필요해요'); return; }
+    const done = S.get('bs_cr_done', []);
+    const mark = (id) => { done.push(id); while (done.length > 400) done.shift(); S.set('bs_cr_done', done); };
+    const res = await crCall('list', { since: S.get('bs_cr_since', Date.now() - 2 * 864e5) });
+    const items = (res && res.items ? res.items : []).filter((x) => !done.includes(x.id)).reverse();
+    for (const it of items) {
+      if ((it.duration || 0) < CR_MIN_MS) { mark(it.id); continue; }
+      const c = crMatch(it.name);
+      if (!c) { mark(it.id); continue; }
+      if ((it.size || 0) > CR_MAX) { c.logs.push({ d: today(), t: '📞 통화가 길어서 자동 요약을 못 했어요. 직접 적어 주세요.' }); save(); mark(it.id); continue; }
+      if (manual) toast(c.name + ' 손님 통화를 정리하는 중…');
+      const f = await crCall('read', { id: it.id });
+      const bin = atob(f.data); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const q = new URLSearchParams({ name: c.name || '', site: c.site || '', today: TODAY() });
+      const resp = await fetch('/api/call-summary?' + q, { method: 'POST', headers: { 'content-type': it.mime || 'audio/mp4' }, body: u8 });
+      const r = await resp.json().catch(() => ({}));
+      if (resp.status === 503 && r.error === 'no_key') { if (!crKeyWarned || manual) toast('AI 연결 준비 중이에요. 조금 뒤에 다시 돼요'); crKeyWarned = true; break; }
+      if (!resp.ok || !r.ok) { if (manual) toast('정리하다 문제가 생겼어요. 다음에 다시 해 볼게요'); break; }
+      if (!r.empty) { crApply(c, r, it); n++; }
+      mark(it.id); save();
+    }
+    S.set('bs_cr_last', { at: Date.now(), n });
+    if (n) { toast('📞 손님 통화 ' + n + '건을 수첩에 적었어요'); render(); }
+    else if (manual) { toast('새로 정리할 손님 통화가 없어요'); render(); }
+  } catch (e) {
+    if (manual) toast('녹음을 불러오지 못했어요');
+  } finally { crBusy = false; }
+}
+function crCard() {
+  if (!CR_NATIVE()) return '';
+  const on = S.get('bs_cr_on', false), last = S.get('bs_cr_last', null);
+  const lastTx = last ? '마지막 확인 ' + new Date(last.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + (last.n ? ' · ' + last.n + '건 정리' : '') : '';
+  return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>📞 통화 녹음 자동 기록</b><div class="mute">수첩에 있는 손님과 통화하면, 앱을 열 때 녹음을 요약해서 손님 기록에 적어요. 개인 통화는 건드리지 않아요.</div></div>' +
+    '<button class="btn sm" data-crtoggle="1" aria-pressed="' + on + '" style="flex:none' + (on ? ';background:var(--acc);color:#fff' : '') + '">' + (on ? '켜짐' : '켜기') + '</button></div>' +
+    (on ? '<button class="btn" data-crnow="1">지금 불러오기</button>' + (lastTx ? '<div class="mute">' + esc(lastTx) + '</div>' : '') : '') +
+    '<div class="note">갤럭시 전화 앱 → 설정 → 통화 녹음 → <b>통화 자동 녹음</b>을 켜 두세요. 30초 안 되는 통화는 건너뛰어요.</div></div>';
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-crtoggle],[data-crnow]'); if (!b) return;
+  if (b.dataset.crnow) { crScan(true); return; }
+  if (S.get('bs_cr_on', false)) { S.set('bs_cr_on', false); render(); toast('통화 녹음 자동 기록을 껐어요'); return; }
+  try {
+    const r = await crCall('requestAccess');
+    if (!r || !r.granted) { toast('허락해 주셔야 녹음을 읽을 수 있어요'); return; }
+    S.set('bs_cr_on', true); if (!S.get('bs_cr_since', 0)) S.set('bs_cr_since', Date.now() - 2 * 864e5);
+    render(); toast('켰어요! 최근 이틀 손님 통화부터 정리할게요'); crScan(true);
+  } catch (err) { toast('켜지 못했어요. 다시 눌러 주세요'); }
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => crScan(false), 800); });
+setTimeout(() => crScan(false), 1500);
+
 
 seedDec();
 render();

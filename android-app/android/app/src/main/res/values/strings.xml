@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">분양수첩</string>
+    <string name="title_activity_main">분양수첩</string>
+    <string name="package_name">kr.bunyangsucheop.app</string>
+    <string name="custom_url_scheme">kr.bunyangsucheop.app</string>
+</resources>
