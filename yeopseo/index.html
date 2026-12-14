@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한바퀴 · 낯선 사람들을 돌고 오는 엽서</title>
+<meta name="theme-color" content="#F4EDE1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+:root{--paper:#F4EDE1;--card:#FFFBF4;--ink:#3B2F2A;--mute:#8C7B70;--line:#E6DACB;--stamp:#D2603F;--stampSoft:#F6DED3;--sea:#3E7C8C;--seaSoft:#DCEBEE;--sun:#E8A83A;--sunSoft:#FBEBCB;--r:16px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 18px 110px}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:16px 0 12px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.logo{font-family:'Gowun Batang',serif;font-weight:700;font-size:22px;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;border-radius:6px;background:var(--stamp);display:inline-block;position:relative;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--stamp)}
+.who{font-size:13px;color:var(--mute)}
+h1{font-family:'Gowun Batang',serif;font-size:24px;margin:6px 0 4px;line-height:1.3}
+h2{font-family:'Gowun Batang',serif;font-size:18px;margin:26px 0 10px}
+.lead{color:var(--mute);margin:0 0 18px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:16px}
+.btn.main{background:var(--stamp);border-color:var(--stamp);color:#fff;box-shadow:0 6px 16px rgba(210,96,63,.25)}
+.btn.sea{background:var(--sea);border-color:var(--sea);color:#fff}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.btn.sm{min-height:40px;font-size:14px;width:auto;padding:0 14px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--line);padding:16px}
+label.f{display:block;font-weight:700;margin:14px 0 6px}
+input.t,select.t,textarea.t{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:13px 14px;font-size:16px}
+textarea.t{min-height:130px;resize:vertical;line-height:1.6}
+.count{text-align:right;font-size:13px;color:var(--mute);margin-top:4px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:14px;color:var(--mute)}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--stamp)}
+.note{font-size:13px;color:var(--mute)}
+.err{color:var(--stamp);font-size:14px;min-height:20px;margin-top:8px}
+
+/* 엽서 */
+.pc{position:relative;background:var(--card);border-radius:6px;padding:20px 18px 16px;box-shadow:0 1px 0 var(--line),0 8px 22px rgba(59,47,42,.08);border:1px solid var(--line);overflow:hidden}
+.pc::before{content:"";position:absolute;inset:6px;border:1.5px dashed var(--line);border-radius:3px;pointer-events:none}
+.pc .stamp{position:absolute;top:14px;right:14px;width:46px;height:54px;border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;letter-spacing:.02em;background:var(--stamp);box-shadow:0 0 0 3px var(--card),0 0 0 4px currentColor;color:#fff}
+.pc .stamp.cheer{background:var(--stamp)}.pc .stamp.happy{background:var(--sun)}.pc .stamp.question{background:var(--sea)}
+.pc .kind{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em}
+.pc .body{font-family:'Gowun Batang',serif;font-size:18px;line-height:1.65;margin:8px 64px 10px 0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.pc .meta{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pc + .pc{margin-top:14px}
+.pc.back{background:linear-gradient(0deg,var(--card),var(--card))}
+.hand{font-family:'Nanum Pen Script',cursive;font-size:24px;line-height:1.25}
+.cm{border-top:1px dashed var(--line);padding:10px 0 8px;display:flex;gap:10px;align-items:flex-start}
+.cm .rg{flex:none;font-size:12px;font-weight:700;color:var(--sea);background:var(--seaSoft);border-radius:999px;padding:2px 8px;margin-top:4px}
+.cm .tx{flex:1;word-break:keep-all;overflow-wrap:anywhere}
+.cm.hid .tx{opacity:.35;text-decoration:line-through}
+.cm .act{flex:none;border:0;background:none;color:var(--mute);font-size:12px;padding:4px 2px}
+
+/* 여행 경로 */
+.trip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0 4px;font-size:13px}
+.trip .st{background:var(--seaSoft);color:var(--sea);font-weight:700;border-radius:999px;padding:3px 9px}
+.trip .st.me{background:var(--stampSoft);color:var(--stamp)}
+.trip .st.wait{background:none;border:1px dashed var(--line);color:var(--mute);font-weight:500}
+.trip .ar{color:var(--mute)}
+.bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;background:var(--sea);border-radius:999px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--stampSoft);color:var(--stamp);font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px}
+.pc.ready{border-color:var(--stamp);box-shadow:0 0 0 2px var(--stampSoft),0 10px 26px rgba(210,96,63,.18);cursor:pointer}
+.empty{text-align:center;color:var(--mute);padding:36px 10px}
+.empty b{display:block;font-family:'Gowun Batang',serif;color:var(--ink);font-size:18px;margin-bottom:6px}
+
+/* 종류 고르기 */
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kinds button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 6px;text-align:center;font-weight:700;font-size:15px}
+.kinds button small{display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:2px}
+.kinds button[aria-pressed=true]{border-color:var(--stamp);background:var(--stampSoft);color:var(--stamp)}
+
+/* 하단 탭 */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{border:0;background:none;padding:10px 0 12px;font-size:13px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--stamp)}
+nav .dot{position:absolute;margin-left:18px;width:8px;height:8px;border-radius:50%;background:var(--stamp)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;transition:all .25s;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(40,30,25,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--paper);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.help{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.help a{color:var(--stamp);font-weight:800;font-size:20px;text-decoration:none}
+.timer{font-variant-numeric:tabular-nums}
+.loading{opacity:.6;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="empty" style="padding-top:30vh">불러오는 중…</div></div>
+<nav id="nav" hidden></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const REGIONS = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+const KINDS = {
+  cheer: { name: '응원 엽서', short: '응원', hint: '받고 싶은 응원', ph: '예: 내일 첫 출근이에요. 한마디씩 응원해 주세요!', ask: '이 사람에게 응원 한마디' },
+  happy: { name: '행복 엽서', short: '행복', hint: '오늘 좋았던 일', ph: '예: 오늘 퇴근길 노을이 너무 예뻤어요. 여러분의 오늘 좋았던 일은요?', ask: '같이 기뻐해 주거나, 내 좋은 일 하나' },
+  question: { name: '질문 엽서', short: '질문', hint: '인생에 관한 질문', ph: '예: 서른 살의 나에게 해 주고 싶은 말이 있다면?', ask: '이 질문에 대한 나의 답' }
+};
+const TARGET = 6;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cfg = window.YS_CONFIG || {};
+let sb = null, me = null, view = 'home', mine = [], held = null, openId = null, pick = 'cheer', heldTimer = null;
+
+function toast(t) { let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.append(el); } el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
+const errText = (e) => {
+  const m = String((e && (e.message || e.error_description)) || e || '');
+  if (/too_many_traveling/.test(m)) return '여행 중인 엽서가 3장이에요. 하나가 돌아오면 또 보낼 수 있어요';
+  if (/not_holding/.test(m)) return '이 엽서는 이미 다음 사람에게 떠났어요';
+  if (/Failed to fetch|NetworkError/.test(m)) return '인터넷 연결을 확인해 주세요';
+  return '문제가 생겼어요. 잠시 뒤에 다시 해 주세요';
+};
+async function rpc(name, args) { const { data, error } = await sb.rpc(name, args || {}); if (error) throw error; return data; }
+async function check(text, kind) {
+  try { const r = await fetch('/api/yeopseo-check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, kind }) }); return await r.json(); }
+  catch (e) { return { ok: true, unchecked: true }; }
+}
+const ago = (iso) => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전'; };
+const whenBack = (iso) => { const d = new Date(iso), now = new Date(); const day = d.toDateString() === now.toDateString() ? '오늘' : '내일'; const h = d.getHours(); return day + ' ' + (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + '시쯤'; };
+const ymdKo = (iso) => { const d = new Date(iso); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
+const ICON = {
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  inbox: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  box: '<path d="M4 7h16v13H4z"/><path d="M4 7l2-3h12l2 3"/><path d="M10 11h4"/>'
+};
+const svg = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+
+function tripHtml(path, ownerRegion, returned) {
+  const stops = ['<span class="st me">' + esc(ownerRegion) + '</span>'];
+  path.forEach((r) => stops.push('<span class="st">' + esc(r) + '</span>'));
+  if (returned) stops.push('<span class="st me">나에게</span>');
+  else for (let i = path.length; i < TARGET; i++) { stops.push('<span class="st wait">?</span>'); if (i - path.length >= 1) break; }
+  return '<div class="trip" aria-label="엽서가 지나간 곳">' + stops.join('<span class="ar">→</span>') + '</div>';
+}
+function myCard(p) {
+  const k = KINDS[p.kind] || KINDS.cheer, back = !!p.returned_at, fresh = back && !p.opened_at;
+  const prog = Math.min(1, p.comment_count / TARGET);
+  return '<article class="pc' + (fresh ? ' ready' : '') + '"' + (back ? ' data-open="' + p.id + '" role="button" tabindex="0"' : '') + '>' +
+    '<span class="stamp ' + p.kind + '">' + k.short + '</span><div class="kind">' + k.name + ' · ' + ymdKo(p.created_at) + '</div>' +
+    '<div class="body">' + esc(p.body) + '</div>' +
+    tripHtml(p.path || [], me.region, back) +
+    (back
+      ? '<div class="meta"><span>' + p.reads + '명이 읽고 ' + p.comment_count + '명이 한 줄 남겼어요</span>' + (fresh ? '<span class="badge">돌아왔어요 · 펼쳐 보기</span>' : '<span>펼쳐 보기 ›</span>') + '</div>'
+      : '<div class="bar"><i style="width:' + Math.round(prog * 100) + '%"></i></div><div class="meta"><span>읽음 ' + p.reads + '명 · 한 줄 ' + p.comment_count + '/' + TARGET + '</span><span>' + whenBack(p.returns_by) + ' 돌아와요</span></div>') +
+    '</article>';
+}
+
+/* ===== 화면 ===== */
+function vStart() {
+  return '<div class="top"><span class="logo"><i></i>한바퀴</span></div>' +
+    '<h1>낯선 사람 여섯 명을 돌고<br>내일 돌아오는 엽서</h1><p class="lead">엽서 한 장을 쓰면 전국의 모르는 사람들이 한 줄씩 채워서, 하루 뒤 나에게 돌려보내 줘요.</p>' +
+    '<div class="card"><label class="f" for="nick">별명 <span class="note">(엽서에는 안 보여요)</span></label><input class="t" id="nick" maxlength="12" placeholder="예: 봉구">' +
+    '<label class="f" for="region">사는 곳</label><select class="t" id="region"><option value="">시·도를 골라 주세요</option>' + REGIONS.map((r) => '<option>' + r + '</option>').join('') + '</select>' +
+    '<div class="note" style="margin-top:6px">엽서 여행 지도에 시·도 이름만 보여요. 정확한 위치는 쓰지 않아요.</div>' +
+    '<label class="chk"><input type="checkbox" id="age"><span>만 14세 이상이에요. 욕설, 연락처, 만나자는 말은 쓰지 않을게요.</span></label>' +
+    '<button class="btn main" id="startGo">시작하기</button><div class="err" id="startErr" role="alert"></div></div>' +
+    '<p class="note" style="margin-top:16px">시험판이에요. 엽서와 한 줄은 앱 운영을 위해 저장되고, 보내기 전에 AI가 나쁜 말이 없는지 확인해요.</p>';
+}
+function vHome() {
+  const traveling = mine.filter((p) => !p.returned_at), back = mine.filter((p) => p.returned_at && !p.opened_at);
+  return top() +
+    (back.length ? '<h2 style="margin-top:4px">돌아온 엽서</h2>' + back.map(myCard).join('') : '') +
+    '<h2' + (back.length ? '' : ' style="margin-top:4px"') + '>여행 중인 엽서</h2>' +
+    (traveling.length ? traveling.map(myCard).join('') : '<div class="empty"><b>아직 떠난 엽서가 없어요</b>엽서를 쓰면 낯선 사람들 사이를 여행하고 내일 돌아와요.</div>') +
+    '<div style="margin-top:18px"><button class="btn main" data-go="write"' + (traveling.length >= 3 ? ' disabled' : '') + '>엽서 쓰기</button>' +
+    (traveling.length >= 3 ? '<p class="note" style="text-align:center">엽서는 한 번에 3장까지 여행할 수 있어요</p>' : '') + '</div>' +
+    '<div class="card" style="margin-top:18px;display:flex;gap:12px;align-items:center"><div style="flex:1"><b>남의 엽서에 한 줄 남기면</b><div class="note">내 엽서가 더 빨리 여행해요. 지금까지 ' + (me.score || 0) + '줄 남겼어요.</div></div><button class="btn sm sea" data-go="inbox">엽서 받기</button></div>';
+}
+function vWrite() {
+  const k = KINDS[pick];
+  return top('home') + '<h1>엽서 쓰기</h1><p class="lead">짧을수록 좋아요. 받는 사람이 한 줄로 답하기 쉬워져요.</p>' +
+    '<div class="kinds" role="group" aria-label="엽서 종류">' + Object.keys(KINDS).map((key) => '<button data-kind="' + key + '" aria-pressed="' + (key === pick) + '">' + KINDS[key].short + '<small>' + KINDS[key].hint + '</small></button>').join('') + '</div>' +
+    '<label class="f" for="body">' + k.name + '</label><textarea class="t" id="body" maxlength="200" placeholder="' + esc(k.ph) + '"></textarea><div class="count"><span id="bodyN">0</span>/200</div>' +
+    '<button class="btn main" id="sendGo" style="margin-top:12px">여행 보내기</button><div class="err" id="sendErr" role="alert"></div>' +
+    '<p class="note">이름, 연락처, 사는 곳 같은 나를 알 수 있는 내용은 쓰지 마세요.</p>';
+}
+function vInbox() {
+  if (held && held.card) {
+    const c = held.card, k = KINDS[c.kind] || KINDS.cheer;
+    return top() + '<h1>' + esc(c.from) + '에서 온 엽서</h1><p class="lead">앞사람들이 남긴 말을 읽고, 한 줄을 보태서 다음 사람에게 보내 주세요.</p>' +
+      '<article class="pc"><span class="stamp ' + c.kind + '">' + k.short + '</span><div class="kind">' + k.name + ' · ' + ago(c.created_at) + ' 출발</div><div class="body">' + esc(c.body) + '</div>' +
+      (c.comments.length ? c.comments.map((m) => '<div class="cm"><span class="rg">' + esc(m.region) + '</span><span class="tx hand">' + esc(m.body) + '</span></div>').join('') : '<div class="cm"><span class="tx note">아직 아무도 쓰지 않았어요. 첫 줄을 남겨 주세요!</span></div>') +
+      '</article>' +
+      '<label class="f" for="line">' + k.ask + '</label><input class="t" id="line" maxlength="80" placeholder="한 줄, 80자까지" autocomplete="off"><div class="count"><span id="lineN">0</span>/80 · <span class="timer" id="heldLeft"></span></div>' +
+      '<button class="btn main" id="lineGo" style="margin-top:10px">한 줄 남기고 다음 사람에게</button>' +
+      '<div class="row" style="margin-top:10px"><button class="btn" id="passGo">그냥 넘기기</button><button class="btn" id="reportCard">신고</button></div><div class="err" id="lineErr" role="alert"></div>';
+  }
+  if (held && held.limit) return top() + '<div class="empty"><b>오늘 받을 수 있는 엽서를 다 받았어요</b>하루에 5장까지 받을 수 있어요. 내일 또 만나요.</div>';
+  if (held && held.empty) return top() + '<div class="empty"><b>지금은 여행 중인 엽서가 없어요</b>조금 뒤에 다시 와 보세요. 내 엽서를 보내면 다른 사람에게도 엽서가 생겨요.</div><button class="btn" data-claim="1">다시 확인하기</button>';
+  return top() + '<h1>받은 엽서</h1><p class="lead">낯선 사람의 엽서가 기다리고 있어요. 받으면 30분 동안 나만 볼 수 있어요.</p>' +
+    '<button class="btn main sea" data-claim="1">엽서 받기</button>';
+}
+function vOpen() {
+  const p = mine.find((x) => x.id === openId);
+  if (!p) return top('home') + '<div class="empty">엽서를 찾지 못했어요</div>';
+  const k = KINDS[p.kind] || KINDS.cheer, cs = p.comments || [];
+  return top('box') + '<h1>돌아온 엽서</h1><p class="lead">' + (p.path.length) + '곳을 여행하고 ' + cs.filter((c) => !c.hidden).length + '줄을 싣고 왔어요.</p>' +
+    '<article class="pc"><span class="stamp ' + p.kind + '">' + k.short + '</span><div class="kind">' + k.name + ' · ' + ymdKo(p.created_at) + '</div><div class="body">' + esc(p.body) + '</div>' +
+    tripHtml(p.path, me.region, true) +
+    (cs.length ? cs.map((m) => '<div class="cm' + (m.hidden ? ' hid' : '') + '"><span class="rg">' + esc(m.region) + '</span><span class="tx hand">' + esc(m.body) + '</span>' +
+      '<button class="act" data-hide="' + m.id + '" data-h="' + (m.hidden ? 0 : 1) + '">' + (m.hidden ? '다시 보기' : '숨기기') + '</button><button class="act" data-report="' + m.id + '">신고</button></div>').join('')
+      : '<div class="cm"><span class="tx note">이번엔 아무도 한 줄을 남기지 못했어요. 시험판이라 사람이 아직 적어요.</span></div>') +
+    '</article>' +
+    '<button class="btn main" id="saveImg" style="margin-top:16px">이미지로 저장하기 (스토리용)</button><p class="note" style="text-align:center">숨긴 줄은 이미지에 들어가지 않아요</p>';
+}
+function vBox() {
+  const list = mine.slice().sort((a, b) => b.created_at.localeCompare(a.created_at));
+  if (!list.length) return top() + '<h1>365일 엽서함</h1><div class="empty"><b>아직 엽서함이 비어 있어요</b>보낸 엽서와 사람들이 남긴 이야기가 날짜별로 여기에 쌓여요.</div>';
+  let html = top() + '<h1>365일 엽서함</h1><p class="lead">지금까지 ' + list.length + '장을 보냈어요.</p>', month = '';
+  list.forEach((p) => {
+    const d = new Date(p.created_at), m = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월';
+    if (m !== month) { month = m; html += '<h2>' + m + '</h2>'; }
+    html += myCard(p);
+  });
+  return html;
+}
+function top(backTo) {
+  return '<div class="top">' + (backTo ? '<button class="btn sm" data-go="' + backTo + '" aria-label="뒤로">‹ 뒤로</button>' : '<span class="logo"><i></i>한바퀴</span>') +
+    '<span class="who">' + esc(me.nickname) + ' · ' + esc(me.region) + '</span></div>';
+}
+const VIEWS = { home: vHome, write: vWrite, inbox: vInbox, open: vOpen, box: vBox };
+function nav() {
+  const n = $('nav'); n.hidden = !me;
+  if (!me) return;
+  const fresh = mine.some((p) => p.returned_at && !p.opened_at);
+  const cur = view === 'write' ? 'home' : view === 'open' ? 'box' : view;
+  n.innerHTML = '<div class="in">' + [['home', '홈'], ['inbox', '받은 엽서'], ['box', '엽서함']].map(([k, l]) =>
+    '<button data-go="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + svg(ICON[k]) + (k === 'home' && fresh ? '<span class="dot"></span>' : '') + l + '</button>').join('') + '</div>';
+}
+function render() {
+  $('app').innerHTML = me ? VIEWS[view]() : vStart();
+  nav();
+  if (view === 'write' && me) { const b = $('body'); b.oninput = () => { $('bodyN').textContent = b.value.length; }; }
+  if (view === 'inbox' && held && held.card) { const l = $('line'); l.oninput = () => { $('lineN').textContent = l.value.length; }; tick(); }
+}
+function go(v) { view = v; render(); window.scrollTo(0, 0); if (v === 'home' || v === 'box') refresh(); }
+function tick() {
+  clearInterval(heldTimer);
+  const upd = () => { const el = $('heldLeft'); if (!el || !held || !held.card) return clearInterval(heldTimer); const s = Math.max(0, Math.round((Date.parse(held.card.held_until) - Date.now()) / 1000)); el.textContent = s ? Math.floor(s / 60) + '분 ' + String(s % 60).padStart(2, '0') + '초 남음' : '시간이 지나 다음 사람에게 넘어갔어요'; if (!s) { clearInterval(heldTimer); held = null; } };
+  upd(); heldTimer = setInterval(upd, 1000);
+}
+async function refresh() {
+  try { mine = (await rpc('my_postcards')) || []; if (view === 'home' || view === 'box') render(); else nav(); } catch (e) { /* 다음에 다시 */ }
+}
+
+/* ===== 도움 안내 ===== */
+function helpSheet() {
+  const s = document.createElement('div'); s.className = 'sheet'; s.id = 'sheet';
+  s.innerHTML = '<div class="in" role="dialog" aria-modal="true"><h1 style="font-size:20px">많이 힘드신가요?</h1>' +
+    '<p>이 이야기는 낯선 사람에게 보내기보다, 지금 바로 들어줄 수 있는 사람과 나누면 좋겠어요.</p>' +
+    '<div class="help">자살예방상담전화 (24시간)<br><a href="tel:109">109</a><div class="note">문자는 109, 카카오톡은 \'마들랜\'으로도 이야기할 수 있어요.</div></div>' +
+    '<button class="btn" id="sheetClose">닫기</button></div>';
+  s.addEventListener('click', (e) => { if (e.target === s || e.target.id === 'sheetClose') s.remove(); });
+  document.body.append(s);
+}
+
+/* ===== 스토리 이미지 ===== */
+function wrap(ctx, text, maxW) {
+  const out = []; String(text).split('\n').forEach((para) => {
+    let line = ''; for (const ch of para) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ch; } else line += ch; }
+    out.push(line);
+  }); return out;
+}
+async function saveImage(p) {
+  await document.fonts.ready;
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#F4EDE1'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#FFFBF4'; x.strokeStyle = '#E6DACB'; x.lineWidth = 3;
+  const cx = 70, cy = 220, cw = W - 140, ch = H - 420;
+  x.fillRect(cx, cy, cw, ch); x.strokeRect(cx, cy, cw, ch);
+  x.setLineDash([14, 10]); x.strokeRect(cx + 18, cy + 18, cw - 36, ch - 36); x.setLineDash([]);
+  const k = KINDS[p.kind] || KINDS.cheer, col = { cheer: '#D2603F', happy: '#E8A83A', question: '#3E7C8C' }[p.kind] || '#D2603F';
+  x.fillStyle = col; x.fillRect(cx + cw - 190, cy + 60, 120, 140);
+  x.fillStyle = '#fff'; x.font = '800 34px Pretendard Variable, sans-serif'; x.textAlign = 'center'; x.fillText(k.short, cx + cw - 130, cy + 142);
+  x.textAlign = 'left'; x.fillStyle = '#3B2F2A';
+  x.font = '700 64px "Gowun Batang", serif'; x.fillText('한바퀴', cx, 150);
+  x.font = '500 30px Pretendard Variable, sans-serif'; x.fillStyle = '#8C7B70'; x.fillText(k.name + ' · ' + ymdKo(p.created_at), cx + 60, cy + 100);
+  x.fillStyle = '#3B2F2A'; x.font = '400 46px "Gowun Batang", serif';
+  let y = cy + 190; wrap(x, p.body, cw - 330).slice(0, 6).forEach((l) => { x.fillText(l, cx + 60, y); y += 70; });
+  y += 10; x.font = '700 30px Pretendard Variable, sans-serif'; x.fillStyle = '#3E7C8C';
+  const route = [me.region].concat(p.path || []).concat(['나에게']).join(' → ');
+  wrap(x, route, cw - 120).forEach((l) => { x.fillText(l, cx + 60, y); y += 44; });
+  y += 20; x.strokeStyle = '#E6DACB'; x.setLineDash([10, 8]);
+  (p.comments || []).filter((m) => !m.hidden).slice(0, 6).forEach((m) => {
+    x.beginPath(); x.moveTo(cx + 60, y); x.lineTo(cx + cw - 60, y); x.stroke(); y += 62;
+    x.fillStyle = '#3E7C8C'; x.font = '700 28px Pretendard Variable, sans-serif'; x.fillText(m.region, cx + 60, y);
+    x.fillStyle = '#3B2F2A'; x.font = '400 50px "Nanum Pen Script", cursive';
+    wrap(x, m.body, cw - 260).slice(0, 2).forEach((l) => { x.fillText(l, cx + 170, y + 2); y += 56; });
+    y += 6;
+  });
+  x.setLineDash([]); x.fillStyle = '#8C7B70'; x.font = '500 32px Pretendard Variable, sans-serif'; x.textAlign = 'center';
+  x.fillText('낯선 사람들을 한 바퀴 돌고 온 엽서', W / 2, H - 110);
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+  const file = new File([blob], '한바퀴_엽서.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: '한바퀴 엽서' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.append(a); a.click(); a.remove(); toast('이미지를 저장했어요');
+}
+
+/* ===== 동작 ===== */
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('button,[data-open]'); if (!t) return;
+  const d = t.dataset;
+  if (d.go) { go(d.go); return; }
+  if (d.kind) { pick = d.kind; const v = $('body') ? $('body').value : ''; render(); $('body').value = v; $('bodyN').textContent = v.length; return; }
+  if (d.open) { openId = d.open; view = 'open'; render(); window.scrollTo(0, 0); const p = mine.find((x) => x.id === openId); if (p && !p.opened_at) { p.opened_at = new Date().toISOString(); rpc('open_postcard', { p_id: openId }).catch(() => {}); } return; }
+  if (d.claim) { t.classList.add('loading'); try { held = await rpc('claim_next'); } catch (err) { toast(errText(err)); } render(); return; }
+  if (d.hide) { try { await rpc('hide_comment', { p_comment: d.hide, p_hidden: d.h === '1' }); const p = mine.find((x) => x.id === openId); const m = p.comments.find((c) => c.id === d.hide); m.hidden = d.h === '1'; render(); } catch (err) { toast(errText(err)); } return; }
+  if (d.report) { if (!confirm('이 줄을 신고할까요? 신고가 쌓이면 자동으로 가려져요.')) return; try { await rpc('report_comment', { p_comment: d.report }); toast('신고했어요. 확인해 볼게요'); } catch (err) { toast(errText(err)); } return; }
+  if (t.id === 'startGo') return start(t);
+  if (t.id === 'sendGo') return send(t);
+  if (t.id === 'lineGo') return leaveLine(t);
+  if (t.id === 'passGo') { t.classList.add('loading'); try { await rpc('pass_postcard', { p_id: held.card.id }); } catch (err) {} held = null; toast('다음 사람에게 넘겼어요'); render(); return; }
+  if (t.id === 'reportCard') { if (!confirm('이 엽서를 신고하고 넘길까요?')) return; try { await rpc('pass_postcard', { p_id: held.card.id }); } catch (err) {} held = null; toast('신고하고 넘겼어요'); render(); return; }
+  if (t.id === 'saveImg') { const p = mine.find((x) => x.id === openId); t.classList.add('loading'); try { await saveImage(p); } catch (err) { toast('이미지를 만들지 못했어요'); } t.classList.remove('loading'); return; }
+});
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.open) { e.preventDefault(); e.target.click(); } });
+
+async function start(btn) {
+  const nick = $('nick').value.trim(), region = $('region').value, err = $('startErr');
+  if (!nick) { err.textContent = '별명을 적어 주세요'; return; }
+  if (!region) { err.textContent = '사는 곳을 골라 주세요'; return; }
+  if (!$('age').checked) { err.textContent = '만 14세 이상만 쓸 수 있어요'; return; }
+  btn.classList.add('loading'); err.textContent = '';
+  try {
+    const s = await sb.auth.getSession();
+    if (!s.data.session) { const { error } = await sb.auth.signInAnonymously(); if (error) throw error; }
+    me = await rpc('join_app', { p_nickname: nick, p_region: region });
+    mine = []; view = 'home'; render(); refresh();
+  } catch (e) { err.textContent = errText(e); btn.classList.remove('loading'); }
+}
+async function send(btn) {
+  const body = $('body').value.trim(), err = $('sendErr');
+  if (body.length < 5) { err.textContent = '조금만 더 적어 주세요 (5자 이상)'; return; }
+  btn.classList.add('loading'); btn.textContent = '확인하는 중…'; err.textContent = '';
+  const c = await check(body, 'postcard');
+  if (c.crisis) { btn.classList.remove('loading'); btn.textContent = '여행 보내기'; helpSheet(); return; }
+  if (!c.ok) { err.textContent = c.reason || '보낼 수 없는 내용이 있어요. 고쳐서 다시 보내 주세요'; btn.classList.remove('loading'); btn.textContent = '여행 보내기'; return; }
+  try { await rpc('send_postcard', { p_kind: pick, p_body: body }); toast('엽서가 여행을 떠났어요! 내일 돌아와요'); go('home'); }
+  catch (e) { err.textContent = errText(e); btn.classList.remove('loading'); btn.textContent = '여행 보내기'; }
+}
+async function leaveLine(btn) {
+  const line = $('line').value.trim(), err = $('lineErr');
+  if (line.length < 2) { err.textContent = '한 줄을 적어 주세요'; return; }
+  btn.classList.add('loading'); err.textContent = '';
+  const c = await check(line, 'comment');
+  if (c.crisis) { btn.classList.remove('loading'); helpSheet(); return; }
+  if (!c.ok) { err.textContent = c.reason || '보낼 수 없는 내용이 있어요'; btn.classList.remove('loading'); return; }
+  try { await rpc('comment_postcard', { p_id: held.card.id, p_body: line }); held = null; me.score = (me.score || 0) + 1; toast('한 줄을 남겼어요. 엽서가 다음 사람에게 떠나요'); render(); }
+  catch (e) { err.textContent = errText(e); btn.classList.remove('loading'); if (/not_holding/.test(String(e.message))) { held = null; setTimeout(render, 1500); } }
+}
+
+/* ===== 시작 ===== */
+(async () => {
+  if (!cfg.url || !cfg.anonKey || !window.supabase) { $('app').innerHTML = '<div class="empty" style="padding-top:25vh"><b>준비 중이에요</b>곧 열려요.</div>'; return; }
+  sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+  const s = await sb.auth.getSession();
+  if (s.data.session) { try { me = await rpc('me'); } catch (e) { me = null; } }
+  render();
+  if (me) refresh();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(); });
+  setInterval(() => { if (document.visibilityState === 'visible' && me && (view === 'home' || view === 'box')) refresh(); }, 30000);
+})();
+}
+</script>
+</body>
+</html>
