@@ -1183,6 +1183,7 @@ function icsText(c) {
 }
 async function saveIcs(c) {
   const name = '분양수첩_' + c.name.replace(/[^가-힣A-Za-z0-9]/g, '') + '_다시전화.ics', body = icsText(c);
+  if (CR_NATIVE()) { try { await natSave(name, 'text/calendar', body, true); toast('달력 파일을 저장했어요. 달력 앱에서 추가를 눌러 주세요'); } catch (e) { toast('달력 파일을 저장하지 못했어요'); } return; }
   try { const dl = window.claude ? await window.claude.use('downloads') : null; if (dl) { await dl.save({ filename: name, data: body }); toast('달력 파일을 저장했어요. 열면 폰 달력에 들어가요'); return; } } catch (e) { if (e && e.code === 'declined') { toast('저장을 취소했어요'); return; } }
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a.download = name; document.body.append(a); a.click(); a.remove(); toast('달력 파일을 저장했어요. 열면 폰 달력에 들어가요'); } catch (e) { toast('여기서는 달력 파일을 저장할 수 없어요'); }
 }
@@ -2966,6 +2967,7 @@ function initCard() {
   $('bc_save').onclick = async () => {
     me.bc = read(); save();
     const blob = await drawCard(me.bc);
+    if (CR_NATIVE()) { try { await natSave('명함_' + (me.bc.site || '분양').replace(/[^가-힣A-Za-z0-9]/g, '') + '_' + Date.now() + '.png', 'image/png', blob); toast('명함을 갤러리에 저장했어요. 문자에 사진으로 붙이세요'); } catch (e) { toast('명함을 저장하지 못했어요'); } return; }
     try {
       const dl = window.claude ? await window.claude.use('downloads') : null;
       if (!dl) { toast('여기서는 저장 버튼을 쓸 수 없어요. 미리보기를 길게 눌러 저장하세요'); return; }
@@ -3131,6 +3133,7 @@ function vSite() {
 async function backupSave() {
   const body = JSON.stringify({ app: 'bunyang-sucheop', v: 1, at: new Date().toISOString(), db, me }, null, 1);
   const name = '분양수첩_백업_' + TODAY() + '.json';
+  if (CR_NATIVE()) { try { const r = await natSave(name, 'application/json', body); S.set('bs_lastbk', TODAY()); toast('백업을 저장했어요 (' + r.where + ')'); render(); } catch (e) { toast('백업을 저장하지 못했어요'); } return; }
   try {
     const dl = window.claude ? await window.claude.use('downloads') : null;
     if (dl) { await dl.save({ filename: name, data: body }); S.set('bs_lastbk', TODAY()); toast('백업을 저장했어요'); render(); return; }
@@ -3701,6 +3704,22 @@ document.addEventListener('click', async (e) => {
     render(); toast('켰어요! 최근 이틀 손님 통화부터 정리할게요'); crScan(true);
   } catch (err) { toast('켜지 못했어요. 다시 눌러 주세요'); }
 });
+/* 앱(안드로이드)에서 파일 저장: 웹 다운로드 대신 폰 저장소에 바로 저장 */
+async function natSave(name, mime, data, open) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: mime });
+  const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(blob); });
+  return crCall('saveFile', { name, mime, data: b64, open: !!open });
+}
+/* 안드로이드 뒤로 가기 버튼 */
+let backAt = 0;
+window.sucheopBack = () => {
+  if ($('plusSheet')) { closePlus(); return true; }
+  const bk = document.querySelector('#app .bar [data-go]');
+  if (bk) { go(bk.dataset.go); return true; }
+  if (view !== 'today') { go('today'); return true; }
+  if (Date.now() - backAt < 2000) return false;
+  backAt = Date.now(); toast('한 번 더 누르면 앱이 닫혀요'); return true;
+};
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => crScan(false), 800); });
 setTimeout(() => crScan(false), 1500);
 

@@ -3,6 +3,13 @@ package kr.bunyangsucheop.app;
 import android.Manifest;
 import android.content.ContentResolver;
 import android.content.ContentUris;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.os.Environment;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import androidx.core.content.FileProvider;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -139,6 +146,54 @@ public class CallRecordingsPlugin extends Plugin {
                 call.resolve(r);
             } catch (Exception e) {
                 call.reject("파일을 못 읽었어요: " + e.getMessage());
+            }
+        });
+    }
+
+    /** 백업 JSON·명함 PNG·달력 ICS를 폰에 저장한다. 사진은 갤러리(Pictures/분양수첩), 나머지는 다운로드(Download/분양수첩). */
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        String name = call.getString("name", "file");
+        String mime = call.getString("mime", "application/octet-stream");
+        String data = call.getString("data");
+        boolean open = Boolean.TRUE.equals(call.getBoolean("open", false));
+        if (data == null) { call.reject("내용이 없어요"); return; }
+        getBridge().execute(() -> {
+            try {
+                byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+                boolean img = mime.startsWith("image/");
+                Uri uri;
+                ContentResolver cr = getContext().getContentResolver();
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, (img ? Environment.DIRECTORY_PICTURES : Environment.DIRECTORY_DOWNLOADS) + "/분양수첩");
+                    Uri col = img ? MediaStore.Images.Media.EXTERNAL_CONTENT_URI : MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                    uri = cr.insert(col, v);
+                    if (uri == null) { call.reject("저장 위치를 못 만들었어요"); return; }
+                    try (OutputStream o = cr.openOutputStream(uri)) { o.write(bytes); }
+                } else {
+                    File dir = new File(getContext().getExternalFilesDir(null), "분양수첩");
+                    dir.mkdirs();
+                    File f = new File(dir, name);
+                    try (FileOutputStream o = new FileOutputStream(f)) { o.write(bytes); }
+                    uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+                }
+                if (open) {
+                    try {
+                        Intent it = new Intent(Intent.ACTION_VIEW);
+                        it.setDataAndType(uri, mime);
+                        it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        getContext().startActivity(it);
+                    } catch (Exception ignore) { }
+                }
+                JSObject r = new JSObject();
+                r.put("ok", true);
+                r.put("where", img ? "갤러리 > 분양수첩" : "내 파일 > 다운로드 > 분양수첩");
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("저장하지 못했어요: " + e.getMessage());
             }
         });
     }

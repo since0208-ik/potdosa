@@ -10,6 +10,8 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
+import androidx.activity.OnBackPressedCallback;
+
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -30,6 +32,17 @@ public class MainActivity extends BridgeActivity {
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
             return WindowInsetsCompat.CONSUMED;
+        });
+
+        // 뒤로 가기: 앱이 바로 꺼지지 않고, 열린 창 닫기 → 이전 화면 → 홈 → 한 번 더 누르면 종료
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getBridge() == null || getBridge().getWebView() == null) { finish(); return; }
+                getBridge().getWebView().evaluateJavascript(
+                    "(function(){try{return window.sucheopBack&&window.sucheopBack()?'1':'0'}catch(e){return '0'}})()",
+                    v -> { if (!"\"1\"".equals(v)) finish(); });
+            }
         });
     }
 }
