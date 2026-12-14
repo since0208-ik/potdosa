@@ -5,16 +5,14 @@ import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Intent;
-import android.os.Environment;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
-import androidx.core.content.FileProvider;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+
+import androidx.core.content.FileProvider;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -27,10 +25,13 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 
 /**
- * 갤럭시 통화 녹음 파일(Recordings/Call 폴더)을 찾아 웹 화면에 넘겨주는 플러그인.
+ * 분양수첩 앱 전용 기능: 갤럭시 통화 녹음 파일(Recordings/Call 폴더) 찾기·읽기, 백업·명함·달력 파일을 폰에 저장하기.
  * 손님 번호와 맞는지 고르는 일은 웹 화면(index.html)이 한다.
  */
 @CapacitorPlugin(
