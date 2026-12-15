@@ -82,6 +82,23 @@ details[open]>summary .cx-chev{transform:rotate(90deg)}
 .cx-copy{min-height:56px;font-size:16px}
 .cx-tax{display:flex;align-items:center;gap:10px;margin:8px 0 2px;padding:12px;border-radius:14px;background:var(--blue);color:var(--blueInk)}.cx-ti{font-size:22px;flex:none;width:30px;text-align:center}.cx-tax .cx-hl b{font-size:17px}.cx-tax .cx-hl small{color:inherit;opacity:.85}.cx-tax em{font-style:normal;font-weight:800;font-size:20px;white-space:nowrap}
 .cx-vat{background:light-dark(#DFF3E8,#1c3328);color:light-dark(#2E8F68,#9FE0BF)}.cx-novat{background:var(--note);color:var(--noteInk)}.cx-yld{background:light-dark(#EDE6FF,#2a2440);color:light-dark(#6A4CC7,#CDBDFF)}
+
+.kp-tabs{display:flex;gap:6px}.kp-tabs button{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.kp-tabs small{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}.kp-tabs b{font-size:13px;white-space:nowrap}
+.kp-tabs button[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}
+.kp-disp{margin-top:10px;background:light-dark(#2F2723,#0e0d0d);color:#FFF4EC;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;box-shadow:inset 0 2px 8px rgba(0,0,0,.35)}
+.kp-lab{align-self:flex-start;font-size:13px;color:#F5B79E;font-weight:700}
+.kp-num{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1.2;font-variant-numeric:tabular-nums}.kp-num.zero{color:#7d6a61}
+.kp-pend{font-style:normal;color:#FFB08F;font-size:28px}.kp-hint{font-size:12px;color:#BFA89C}.kp-hint b{color:#FFD9C7}
+.kp-keys{margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kp-keys button{min-height:58px;border:0;border-radius:16px;background:var(--chip);font-size:24px;font-weight:700;color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.kp-keys button:active{transform:translateY(2px);box-shadow:none}
+.kp-keys button.u{background:var(--acc);color:#fff;font-size:19px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.kp-keys button.c{background:light-dark(#EFE4DB,#2e2a28);font-size:20px;color:var(--mute)}
+.cx-hero.rc{border:0;border-radius:6px 6px 0 0;background:light-dark(#FFFFFF,#262325);box-shadow:0 6px 18px rgba(120,70,40,.12);position:relative;padding-bottom:22px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.cx-hero.rc::after{content:'';position:absolute;left:0;right:0;bottom:-10px;height:12px;background:linear-gradient(-45deg,transparent 8px,light-dark(#FFFFFF,#262325) 0) 0 0/16px 12px repeat-x,linear-gradient(45deg,transparent 8px,light-dark(#FFFFFF,#262325) 0) 0 0/16px 12px repeat-x}
+.cx-hero.rc .cx-ht{display:flex;flex-direction:column;align-items:center;text-align:center;border-bottom:2px dashed var(--line);padding-bottom:10px}.cx-hero.rc .cx-ht small{font-family:'Pretendard Variable',sans-serif;font-size:13px;color:var(--mute);margin-top:2px}
+.cx-hero.rc .cx-all{background:none;border-top:2px dashed var(--line);border-radius:0;padding:14px 2px 0}
 .dt-cost{width:100%;margin-top:10px}
 .cx-cash{margin-top:8px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}.cx-cash b{color:var(--acc);font-size:17px}
 </style>
@@ -2944,7 +2961,7 @@ function cxOut() {
   const cash3 = CX.mt === 'self' ? R.step3 : R.step3 - R.midAmt, G = cxGain(R);
   const hs = (n, t, sub, v, cls) => '<div class="cx-hr' + (cls ? ' ' + cls : '') + '"><span class="cx-n">' + n + '</span><span class="cx-hl"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><em>' + v + '</em></div>';
   const head = (n, t, v) => '<span class="cx-n">' + n + '</span><b>' + t + '</b><em>' + v + '</em><i class="cx-chev">' + IC(I_CHEV) + '</i>';
-  const hero = '<section class="cx-hero"><div class="cx-ht">한눈에 보기 · 내 돈이 나가는 때</div>' +
+  const hero = '<section class="cx-hero rc"><div class="cx-ht">🧾 분양 계산서<small>' + (R.apt ? '아파트' : KN) + ' · 분양가 ' + cxWon(R.P0) + (R.O ? ' + 옵션 ' + cxWon(R.O) : '') + '</small></div>' +
     hs(1, '계약할 때', '계약금 ' + R.dep + '% + 인지세', cxWon(R.step1)) +
     hs(2, '중도금', CX.mt === 'self' ? '내 돈으로 나눠서' : loanTx, CX.mt === 'self' ? cxWon(R.step2) : '0원', CX.mt === 'self' ? '' : 'zero') +
     hs(3, '입주할 때', CX.mt === 'self' ? '잔금 + 세금 + 등기' : '잔금대출로 갈아탄 뒤 내 현금', cxWon(cash3)) +
@@ -3020,11 +3037,32 @@ function cxSum(k) {
   return '';
 }
 function cxPanel(k, icon, title, body) { return '<details class="cx-pn" data-cxo="p_' + k + '"' + (CX_OPEN['p_' + k] ? ' open' : '') + '><summary><span class="cx-pi">' + icon + '</span><span class="cx-pt"><b>' + title + '</b><small id="cxs_' + k + '">' + esc(cxSum(k)) + '</small></span><span class="cx-pc">바꾸기</span></summary><div class="cx-pb">' + body + '</div></details>'; }
+let CX_KF = 'price', KP = null;
+function kpFields() { return CX.kind === 'apt' ? [['price', '분양가'], ['opt', '확장·옵션']] : [['price', '분양가 (부가세 빼고)'], ['vat', '부가세'], ['opt', '옵션']]; }
+function kpInit() { if (!kpFields().some(([k]) => k === CX_KF)) CX_KF = 'price'; KP = { f: CX_KF, t: cxNum(CX[CX_KF]), b: '' }; }
+function kpVal() { return KP.t + (KP.b ? +KP.b : 0); }
+function cxKp() {
+  if (!KP || KP.f !== CX_KF) kpInit();
+  const v = kpVal(), F = kpFields(), lab = F.find(([k]) => k === CX_KF)[1];
+  const keys = [['7'], ['8'], ['9'], ['억', 'u'], ['4'], ['5'], ['6'], ['천만', 'u'], ['1'], ['2'], ['3'], ['백만', 'u'], ['C', 'c'], ['0'], ['⌫', 'c'], ['만', 'u']];
+  return '<div class="kp-tabs">' + F.map(([k, l]) => '<button data-kf="' + k + '" aria-pressed="' + (k === CX_KF) + '"><small>' + l + '</small><b>' + (cxNum(CX[k]) ? cxWon(cxNum(CX[k]) * 1e4) : '-') + '</b></button>').join('') + '</div>' +
+    '<div class="kp-disp"><span class="kp-lab">' + lab + '</span><span class="kp-num' + (v ? '' : ' zero') + '">' + (KP.t && KP.b ? cxWon(KP.t * 1e4).replace(/원$/, '') + ' <i class="kp-pend">+ ' + KP.b + '</i>' : v ? cxWon(v * 1e4) : '0원') + '</span>' + (KP.t && KP.b ? '' : '<span class="kp-hint">예) 4 <b>억</b> 3 <b>천만</b> 9 <b>백만</b> = 4억 3,900만원</span>') + '</div>' +
+    '<div class="kp-keys">' + keys.map(([k, t]) => '<button data-kp="' + k + '" class="' + (t === 'u' ? 'u' : t === 'c' ? 'c' : '') + '">' + k + '</button>').join('') + '</div>';
+}
+function kpPress(k) {
+  const M = { '억': 10000, '천만': 1000, '백만': 100, '만': 1 };
+  if (/^\d$/.test(k)) { if (KP.b.length < 6) KP.b = (KP.b === '0' ? '' : KP.b) + k; }
+  else if (M[k]) { KP.t += (KP.b ? +KP.b : 1) * M[k]; KP.b = ''; }
+  else if (k === 'C') { KP.t = 0; KP.b = ''; }
+  else if (k === '⌫') { if (KP.b) KP.b = KP.b.slice(0, -1); else { KP.b = String(KP.t).slice(0, -1); KP.t = 0; } }
+  const v = kpVal(); CX[CX_KF] = v ? String(v) : ''; cxSave();
+  $('cxKp').innerHTML = cxKp(); const o = $('cxOut'); if (o) o.innerHTML = cxOut();
+}
 function vCost() {
   if (!CX) cxLoad();
   const c = CX_CID ? cust(CX_CID) : null;
   return (c ? back('detail', c.name + ' 손님') : '') + '<h1>분양계산기</h1>' +
-    '<section class="card cx-top">' + cxSeg('kind', [['apt', '🏢 아파트'], ['off', '🏬 오피스텔'], ['shop', '🏪 상가']]) + '<div class="cx-2">' + cxIn('price', CX.kind === 'apt' ? '분양가' : '분양가 (부가세 빼고)', '만원', CX.kind === 'apt' ? '예: 43900' : '예: 25000') + (CX.kind === 'apt' ? cxIn('opt', '확장·옵션', '만원', '예: 1200') : cxIn('vat', '부가세 (건물분)', '만원', '예: 1500')) + '</div>' + (CX.kind === 'apt' ? '' : '<div class="cx-2">' + cxIn('opt', '옵션 (없으면 비워요)', '만원', '0') + '<span></span></div>') + '</section>' +
+    '<section class="card cx-top">' + cxSeg('kind', [['apt', '🏢 아파트'], ['off', '🏬 오피스텔'], ['shop', '🏪 상가']]) + '<div id="cxKp">' + cxKp() + '</div></section>' +
     '<div class="cx-pns">' +
     cxPanel('pay', '💳', '납부 조건', '<div class="cx-2">' + cxIn('dep', '계약금', '%', '10') + cxIn('mid', '중도금', '%', '60') + '</div>' +
       '<span class="cx-l">중도금은</span>' + cxSeg('mt', [['free', '무이자'], ['after', '이자후불'], ['self', '내 돈으로']]) +
@@ -3342,8 +3380,10 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
   const ds = t.dataset;
   if (ds.plus) { openPlus(); return; }
-  if (ds.cost !== undefined) { closePlus(); CX_CID = ds.cost === '1' ? curId : null; CX = null; go('cost'); return; }
-  if (ds.cxset) { const [k, v] = ds.cxset.split('|'); CX[k] = /^\d+$/.test(v) ? +v : v; if (k === 'homes' && +v !== 1) CX.first = 0; cxSave(); render(); return; }
+  if (ds.cost !== undefined) { closePlus(); CX_CID = ds.cost === '1' ? curId : null; CX = null; KP = null; CX_KF = 'price'; go('cost'); return; }
+  if (ds.kp) { kpPress(ds.kp); return; }
+  if (ds.kf) { CX_KF = ds.kf; KP = null; $('cxKp').innerHTML = cxKp(); return; }
+  if (ds.cxset) { const [k, v] = ds.cxset.split('|'); CX[k] = /^\d+$/.test(v) ? +v : v; if (k === 'kind') KP = null; if (k === 'homes' && +v !== 1) CX.first = 0; cxSave(); render(); return; }
   if (t.id === 'cxCopy') { copy(cxText(), $('cxCopySt'), '복사했어요. 카톡에 붙여 넣으세요'); return; }
   if (ds.setcur) { me.cur = ds.setcur; save(); toast('📍 지금 현장: ' + ds.setcur); go('today'); return; }
   if (ds.lview) { S.set('bs_lview', ds.lview); S.set('bs_lsite', null); S.set('bs_lstage', 'all'); render(); return; }
