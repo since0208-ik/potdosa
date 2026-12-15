@@ -19,7 +19,7 @@
 @font-face{font-family:'Hakgyoansim Allimjang';src:url('fonts/allimjang-B.woff2') format('woff2');font-weight:700;font-display:swap}
 
 /* 분양수첩 디자인: 크림색 바탕 + 주황 포인트(clean 스킨 하나), 제목 글꼴 학교안심 알림장·주아, 본문 Pretendard.
-   휴대폰 한 줄 화면 + 하단 탭 5개(홈·고객·고객등록·놀이터·더보기). */
+   휴대폰 한 줄 화면 + 하단 탭 5개(홈·고객·고객등록·분양계산기·더보기). */
 :root{color-scheme:light dark}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body[data-skin=clean]{--frame:light-dark(#F7EEE6,#0f0f10);--bg:light-dark(#FFF8F2,#18181a);--rule:transparent;--card:light-dark(#FFFFFF,#222024);--ink:light-dark(#3A2E2A,#F2ECE8);--mute:light-dark(#8A766C,#B3A69F);--line:light-dark(#F3E6DC,#34302e);--acc:light-dark(#F47C5A,#FF8F6E);--accInk:#FFFFFF;--soft:light-dark(#FFE3D3,#3a2219);--blue:light-dark(#D6EEFF,#1d2c3a);--blueInk:light-dark(#2D6CA8,#BFDDF6);--note:light-dark(#FFF5EF,#2e2019);--noteInk:light-dark(#5A3A20,#F3D9C6);--hf:'Jua','Pretendard Variable',sans-serif;--r:20px;--chip:light-dark(#FFF0E6,#2c2826)}
@@ -943,16 +943,17 @@ const ICON = {
   sites: '<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>',
   ai: '',
   play: '<rect x="2" y="7" width="20" height="12" rx="5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="18" cy="14.5" r="1" fill="currentColor"/>',
+  cost: '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7v3h-7z"/><path d="M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17h.01M12 17h.01M15.5 17h.01" stroke-width="2.6"/>',
   more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
   tools: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
 };
-const TABS = [['today', '홈'], ['list', '고객'], ['add', '고객등록'], ['play', '놀이터'], ['more', '더보기']];
-const UNDER = { detail: 'list', ai: 'more', scan: 'more', report: 'more', msg: 'more', match: 'list', site: 'more', sites: 'more', bcard: 'more', settings: 'more', remindset: 'more', tools: 'more', help: 'more', edit: 'list', game: 'play', grun: 'play' };
+const TABS = [['today', '홈'], ['list', '고객'], ['add', '고객등록'], ['cost', '분양계산기'], ['more', '더보기']];
+const UNDER = { detail: 'list', ai: 'more', scan: 'more', report: 'more', msg: 'more', match: 'list', site: 'more', sites: 'more', bcard: 'more', settings: 'more', remindset: 'more', tools: 'more', help: 'more', edit: 'list', game: 'more', grun: 'more', play: 'more' };
 function nav() {
   $('nav').innerHTML = TABS.map(([k, l]) => {
     const svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
     const under = view === 'scan' && S.get('bs_scanfrom', 'ai') === 'add' ? 'add' : UNDER[view]; const cur = (view === k || under === k) ? ' aria-current="page"' : '';
-    return k === 'add' ? '<button class="mid" data-go="add"' + cur + ' aria-label="고객등록"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>' + l + '</button>' : '<button data-go="' + k + '"' + cur + '>' + svg + l + '</button>';
+    return k === 'add' ? '<button class="mid" data-go="add"' + cur + ' aria-label="고객등록"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>' + l + '</button>' : '<button ' + (k === 'cost' ? 'data-cost="0"' : 'data-go="' + k + '"') + cur + '>' + svg + l + '</button>';
   }).join('');
 }
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -1056,7 +1057,8 @@ const HELP = [
   ['📍 현장 바꾸기 · 명함', '홈 맨 위 📍 현장 이름이나 더보기 → <b>바꾸기</b>로 지금 현장을 정해요. 현장 사진을 넣으면 카드에 보여요. 더보기 → 온라인 명함에서 현장 주소가 들어간 명함 사진도 만들어요.'],
   ['🌗 화면 모드 · 글씨', '더보기 → 화면 모드에서 밝게/어둡게를 골라요. 글씨가 작으면 내 정보에서 <b>글씨 크게</b>를 켜요.'],
   ['💾 백업', '손님 기록은 <b>이 폰에만</b> 저장돼요. 더보기 → 내 정보·백업 → <b>백업 받기</b>로 파일을 받아 두세요. 폰을 바꾸면 <b>백업 불러오기</b>로 옮겨요.'],
-  ['🎮 놀이터', '손님 기다리는 시간에 게임 5개를 즐겨요. 단계를 깨면 별을 모아요.']
+  ['🧮 분양계산기', '아래 <b>분양계산기</b> 탭에서 분양가만 넣으면 계약할 때·중도금·입주할 때 들어가는 돈과 취득세가 나와요. 아파트·오피스텔·상가를 고를 수 있고, <b>손님에게 보낼 글로 복사</b>해서 카톡으로 보내요. 손님 화면에서 열면 그 손님 숫자가 저장돼요.'],
+  ['🎮 놀이터', '더보기 → <b>놀이터</b>에서 손님 기다리는 시간에 게임 5개를 즐겨요. 단계를 깨면 별을 모아요.']
 ];
 
 function vHelp() {
@@ -1345,7 +1347,7 @@ const gTotal = (g) => Object.values(g.best).reduce((a, b) => a + b, 0);
 function vPlay() {
   const all = GORDER.map((k) => grec(k));
   const stars = all.reduce((a, g) => a + gStarSum(g), 0);
-  return '<h1>놀이터</h1>' +
+  return back('more', '더보기') + '<h1>놀이터</h1>' +
     '<div class="hubhero" style="background:linear-gradient(135deg,#D6EEFF,#E6F5EE)"><img src="img/fight.webp" alt="분양이"><div><div class="tx">손님 기다리는 동안<br>한 판 할까냥?</div><div class="sm">모은 별 ⭐ ' + stars + ' / ' + (GORDER.length * 30) + ((S.get('bs_badges', {}).doctor) ? ' · 👑 박사 배지 ' + S.get('bs_badges', {}).doctor + '개' : '') + '</div></div></div>' +
     '<div class="row" style="justify-content:flex-end"><button class="btn sm" data-vib="1" style="flex:none">' + (S.get('bs_vib', true) ? '📳 진동 켜짐' : '🔕 진동 꺼짐') + '</button></div>' +
     '<div class="ggrid">' + GORDER.map((k) => { const d = GDEF[k], g = grec(k);
@@ -2198,7 +2200,7 @@ function vMore() {
     toolRow('site', '<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>', '현장 정보 · 기본 문구', '자료 문자에 들어갈 공개 가능한 정보') +
     toolRow('remindset', I_PIN, '방문 안내 문구', '"입구에서 ○○○ 찾아주세요" 내 문구') +
     toolRow('bcard', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4"/>', '온라인 명함 만들기', '현장명과 이름으로 명함 사진 만들기') +
-    '<button class="item rowi" data-cost="0"><span class="av">💰</span><span class="mid"><span class="name">분양 비용·세금 계산</span><span class="mute">계약금·중도금·잔금·취득세·인지세 한눈에</span></span><span class="chev">' + IC(I_CHEV) + '</span></button>' +
+    toolRow('play', '<rect x="2" y="7" width="20" height="12" rx="5"/><path d="M7 11v4M5 13h4"/>', '놀이터', '쉬는 시간에 분양이 게임') +
     crCard() +
     '<h2>내 설정</h2>' +
     '<div class="th-row"><span>🌗 화면 모드</span><div class="th-seg">' + [['auto', '폰 설정 따라'], ['light', '☀️ 밝게'], ['dark', '🌙 어둡게']].map(([k, l]) => '<button data-theme-set="' + k + '" aria-pressed="' + ((me.theme || 'auto') === k) + '">' + l + '</button>').join('') + '</div></div>' +
@@ -2258,7 +2260,7 @@ function vDetail() {
     (c.phone ? '<a class="dt-ph" href="tel:' + esc(digits(c.phone)) + '">' + IC(I_PHONE) + esc(c.phone) + '</a>' : '') + '<div class="dt-meta">' + esc(meta) + '</div>' + (extra ? '<div class="dt-tags">' + extra + '</div>' : '') + '</div></section>' +
     '<section class="dt-now k-' + nw[0] + '"><small>지금 상황</small><b>' + esc(nw[1]) + '</b><span class="dt-sub">' + esc(nw[2]) + '</span>' + (nw[3] ? '<div class="dt-nb">' + nw[3] + '</div>' : '') + '</section>' +
     '<div class="dt-q"><a href="tel:' + esc(digits(c.phone)) + '"><i>' + IC(I_PHONE) + '</i>전화</a><button data-msgfor="' + c.id + '"><i>' + IC(I_MSG) + '</i>자료 문자</button><button data-remind="' + c.id + '"><i>' + IC(I_PIN) + '</i>방문 안내</button><button data-report="' + c.id + '"><i>' + IC('<path d="M9 5h6M9 12h6M9 16h4"/><rect x="4" y="3" width="16" height="18" rx="2"/>') + '</i>피드백 정리</button></div>' +
-    '<button class="btn dt-cost" data-cost="1">💰 분양 비용·세금 계산</button>' +
+    '<button class="btn dt-cost" data-cost="1">🧮 이 손님 분양계산기</button>' +
     '<section class="dt-card"><div class="dt-h">진행 단계<span>누르면 바뀌어요</span></div><div class="stepper">' +
     FLOW.map((st, i) => '<button data-step="' + st + '" class="' + (at >= 0 && i <= at ? 'done' : '') + (i === at ? ' now' : '') + '" aria-pressed="' + (c.step === st) + '"><span class="dt">' + (at >= 0 && i < at ? '✓' : i + 1) + '</span>' + st + '</button>').join('') + '</div>' +
     '<div class="dt-two"><button data-dsheet="visit">🏠 방문 약속 잡기' + (c.visitAt && c.step === '방문 약속' ? '<small>' + esc(visitLabel(c)) + '</small>' : '') + '</button><button data-dsheet="call">🔁 다시 연락할 날' + (c.callAt ? '<small>' + esc(whenLabel(c.callAt, c.callTime)) + '</small>' : '') + '</button></div>' +
@@ -3021,7 +3023,7 @@ function cxPanel(k, icon, title, body) { return '<details class="cx-pn" data-cxo
 function vCost() {
   if (!CX) cxLoad();
   const c = CX_CID ? cust(CX_CID) : null;
-  return back(c ? 'detail' : 'more', c ? c.name + ' 손님' : '더보기') + '<h1>💰 분양 비용·세금</h1>' +
+  return (c ? back('detail', c.name + ' 손님') : '') + '<h1>분양계산기</h1>' +
     '<section class="card cx-top">' + cxSeg('kind', [['apt', '🏢 아파트'], ['off', '🏬 오피스텔'], ['shop', '🏪 상가']]) + '<div class="cx-2">' + cxIn('price', CX.kind === 'apt' ? '분양가' : '분양가 (부가세 빼고)', '만원', CX.kind === 'apt' ? '예: 43900' : '예: 25000') + (CX.kind === 'apt' ? cxIn('opt', '확장·옵션', '만원', '예: 1200') : cxIn('vat', '부가세 (건물분)', '만원', '예: 1500')) + '</div>' + (CX.kind === 'apt' ? '' : '<div class="cx-2">' + cxIn('opt', '옵션 (없으면 비워요)', '만원', '0') + '<span></span></div>') + '</section>' +
     '<div class="cx-pns">' +
     cxPanel('pay', '💳', '납부 조건', '<div class="cx-2">' + cxIn('dep', '계약금', '%', '10') + cxIn('mid', '중도금', '%', '60') + '</div>' +
@@ -3486,7 +3488,7 @@ document.addEventListener('change', (e) => { if (e.target.id === 'x_kw' || e.tar
 /* ===== 통화 녹음 자동 기록 (안드로이드 앱에서만) =====
    갤럭시 통화 녹음 파일 이름에서 번호·이름을 읽어, 수첩에 있는 손님과 맞는 통화만 요약한다.
    손님이 아닌 통화는 앱 밖으로 보내지 않는다. */
-const CR_NATIVE = () => !!(window.Capacitor && typeof window.Capacitor.nativePromise === 'function' && window.androidBridge);
+const CR_NATIVE = () => !!(window.Capacitor && ((typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) || (typeof window.Capacitor.nativePromise === 'function' && window.androidBridge)));
 const crCall = (m, o) => window.Capacitor.nativePromise('CallRecordings', m, o || {});
 const CR_MAX = 4300000, CR_MIN_MS = 30000;
 let crBusy = false, crKeyWarned = false;
