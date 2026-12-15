@@ -9,6 +9,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.provider.ContactsContract;
 import android.provider.MediaStore;
 import android.util.Base64;
 
@@ -38,7 +39,8 @@ import java.io.OutputStream;
     name = "CallRecordings",
     permissions = {
         @Permission(alias = "audio", strings = { Manifest.permission.READ_MEDIA_AUDIO }),
-        @Permission(alias = "storage", strings = { Manifest.permission.READ_EXTERNAL_STORAGE })
+        @Permission(alias = "storage", strings = { Manifest.permission.READ_EXTERNAL_STORAGE }),
+        @Permission(alias = "contacts", strings = { Manifest.permission.READ_CONTACTS })
     }
 )
 public class CallRecordingsPlugin extends Plugin {
@@ -105,6 +107,7 @@ public class CallRecordingsPlugin extends Plugin {
                     o.put("duration", c.getLong(3));
                     o.put("size", c.getLong(4));
                     o.put("mime", c.getString(5));
+                    o.put("path", path);
                     items.put(o);
                     n++;
                 }
@@ -196,6 +199,71 @@ public class CallRecordingsPlugin extends Plugin {
             } catch (Exception e) {
                 call.reject("저장하지 못했어요: " + e.getMessage());
             }
+        });
+    }
+
+    /** 점검용: 최근 30일 오디오 파일이 어느 폴더에 몇 개 있는지 (파일 이름은 보내지 않음). */
+    @PluginMethod
+    public void diag(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("sdk", Build.VERSION.SDK_INT);
+        r.put("model", Build.MANUFACTURER + " " + Build.MODEL);
+        r.put("granted", granted());
+        if (!granted()) { call.resolve(r); return; }
+        boolean q = Build.VERSION.SDK_INT >= 29;
+        String pathCol = q ? MediaStore.Audio.Media.RELATIVE_PATH : MediaStore.Audio.Media.DATA;
+        String[] proj = { pathCol, MediaStore.Audio.Media.DISPLAY_NAME };
+        String sel = MediaStore.Audio.Media.DATE_ADDED + " > ?";
+        String[] args = { String.valueOf(System.currentTimeMillis() / 1000 - 30L * 86400) };
+        java.util.Map<String, Integer> folders = new java.util.TreeMap<>();
+        int total = 0, calls = 0;
+        try (Cursor c = getContext().getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, proj, sel, args, null)) {
+            if (c != null) while (c.moveToNext()) {
+                String path = c.getString(0); if (path == null) path = "";
+                if (!q) { int i = path.lastIndexOf('/'); path = i > 0 ? path.substring(0, i + 1) : path; }
+                Integer v = folders.get(path); folders.put(path, v == null ? 1 : v + 1);
+                total++;
+                if (looksLikeCall(c.getString(1), path)) calls++;
+            }
+        } catch (Exception e) { r.put("error", e.getMessage()); }
+        JSObject f = new JSObject();
+        for (java.util.Map.Entry<String, Integer> e : folders.entrySet()) f.put(e.getKey(), e.getValue());
+        r.put("total", total); r.put("calls", calls); r.put("folders", f);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void contactsAccess(PluginCall call) {
+        if (getPermissionState("contacts") == PermissionState.GRANTED) { JSObject r = new JSObject(); r.put("granted", true); call.resolve(r); return; }
+        requestPermissionForAlias("contacts", call, "contactsCallback");
+    }
+
+    @PermissionCallback
+    private void contactsCallback(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("granted", getPermissionState("contacts") == PermissionState.GRANTED);
+        call.resolve(r);
+    }
+
+    /** 폰 연락처 이름·번호 목록. 손님으로 옮길 사람은 웹 화면에서 고른다. */
+    @PluginMethod
+    public void listContacts(PluginCall call) {
+        if (getPermissionState("contacts") != PermissionState.GRANTED) { call.reject("권한이 없어요", "not_granted"); return; }
+        getBridge().execute(() -> {
+            JSArray items = new JSArray();
+            String[] proj = { ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER };
+            try (Cursor c = getContext().getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, proj, null, null,
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC")) {
+                if (c != null) while (c.moveToNext()) {
+                    JSObject o = new JSObject();
+                    o.put("name", c.getString(0));
+                    o.put("phone", c.getString(1));
+                    items.put(o);
+                }
+            } catch (Exception e) { call.reject("연락처를 못 읽었어요: " + e.getMessage()); return; }
+            JSObject r = new JSObject();
+            r.put("items", items);
+            call.resolve(r);
         });
     }
 }

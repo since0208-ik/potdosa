@@ -2376,7 +2376,7 @@ function vAddBulk() {
     '<button class="btn main aw-next" id="bk_save">등록하기</button></section>' +
     '<section class="aw-card"><div class="aw-q" style="font-size:20px">사진 · 파일 · 연락처로 등록</div>' +
     '<button class="aw-opt" data-scanadd="1"><span class="ic">📷</span><span><b>오더장 사진으로 등록</b><small>오더장이나 수첩을 찍으면 손님별로 나눠서 넣어요</small></span>' + (AI_ON() ? '' : '<span class="aw-pro">정식판</span>') + '</button>' +
-    '<div class="aw-two">' + ('contacts' in navigator && 'select' in (navigator.contacts || {}) ? '<button class="aw-big" id="a_contacts" style="padding:18px 6px;font-size:16px"><span style="font-size:30px">📇</span>연락처에서 고르기</button>' : '') +
+    '<div class="aw-two">' + (('contacts' in navigator && 'select' in (navigator.contacts || {})) || CR_NATIVE() ? '<button class="aw-big" id="a_contacts" style="padding:18px 6px;font-size:16px"><span style="font-size:30px">📇</span>연락처에서 고르기</button>' : '') +
     '<label class="aw-big" for="a_xls" style="padding:18px 6px;font-size:16px;cursor:pointer"><span style="font-size:30px">📊</span>엑셀 불러오기</label><input type="file" id="a_xls" accept=".xlsx,.xls,.csv" hidden></div>' +
     ('contacts' in navigator || CR_NATIVE() ? '' : '<p class="note" style="margin:0">연락처에서 고르기는 안드로이드 크롬에서 열면 나타나요.</p>') +
     '<p class="note" style="margin:0">가져온 손님은 \'예전 손님\'으로 들어가요. 고객 탭에서 볼 수 있어요.</p></section>';
@@ -2470,6 +2470,7 @@ function initAdd() {
 }
 function initImport() {
   if ($('a_contacts')) $('a_contacts').onclick = async () => {
+    if (CR_NATIVE()) { natContacts(); return; }
     try {
       const list = await navigator.contacts.select(['name', 'tel'], { multiple: true });
       let n = 0, d = 0;
@@ -3529,7 +3530,7 @@ document.addEventListener('change', (e) => { if (e.target.id === 'x_kw' || e.tar
    갤럭시 통화 녹음 파일 이름에서 번호·이름을 읽어, 수첩에 있는 손님과 맞는 통화만 요약한다.
    손님이 아닌 통화는 앱 밖으로 보내지 않는다. */
 const CR_NATIVE = () => !!(window.Capacitor && ((typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) || (typeof window.Capacitor.nativePromise === 'function' && window.androidBridge)));
-const crCall = (m, o) => window.Capacitor.nativePromise('CallRecordings', m, o || {});
+const crCall = (m, o) => { const C = window.Capacitor || {}; if (typeof C.nativePromise === 'function') return C.nativePromise('CallRecordings', m, o || {}); const P = C.Plugins && C.Plugins.CallRecordings; if (P && typeof P[m] === 'function') return P[m](o || {}); return Promise.reject(new Error('no_bridge')); };
 const CR_MAX = 4300000, CR_MIN_MS = 30000;
 let crBusy = false, crKeyWarned = false;
 function crKey(fn) {
@@ -3560,61 +3561,147 @@ function crApply(c, r, item) {
   else if (f.step && FLOW.indexOf(f.step) > FLOW.indexOf(c.step)) c.step = f.step;
   if (f.callDate) { c.callAt = f.callDate; c.callTime = f.callTime || ''; }
 }
+async function crSummarize(c, it) {
+  const f = await crCall('read', { id: it.id });
+  const bin = atob(f.data); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const q = new URLSearchParams({ name: c.name || '', site: c.site || '', today: TODAY() });
+  const resp = await fetch('/api/call-summary?' + q, { method: 'POST', headers: { 'content-type': it.mime || 'audio/mp4' }, body: u8 });
+  const r = await resp.json().catch(() => ({}));
+  if (resp.status === 503 && r.error === 'no_key') throw new Error('no_key');
+  if (!resp.ok || !r.ok) throw new Error('summary_failed');
+  if (!r.empty) crApply(c, r, it);
+  return !r.empty;
+}
+/* 길이를 모르는 녹음(갤럭시 일부 기종)은 파일 크기로 30초가 넘는지 짐작 */
+const crLong = (it) => (it.duration || 0) >= CR_MIN_MS || (!it.duration && (it.size || 0) >= 120000);
+function crUnmatched() { const wk = Date.now() - 7 * 864e5; return S.get('bs_cr_unm', []).filter((x) => x.date > wk); }
 async function crScan(manual) {
   if (!CR_NATIVE() || crBusy) return;
   if (!S.get('bs_cr_on', false)) return;
   crBusy = true;
-  let n = 0;
+  let n = 0, err = '';
   try {
     const acc = await crCall('checkAccess');
     if (!acc || !acc.granted) { if (manual) toast('녹음 파일 읽기 허락이 필요해요'); return; }
     const done = S.get('bs_cr_done', []);
     const mark = (id) => { done.push(id); while (done.length > 400) done.shift(); S.set('bs_cr_done', done); };
+    const unm = crUnmatched();
     const res = await crCall('list', { since: S.get('bs_cr_since', Date.now() - 2 * 864e5) });
-    const items = (res && res.items ? res.items : []).filter((x) => !done.includes(x.id)).reverse();
+    const items = (res && res.items ? res.items : []).filter((x) => !done.includes(x.id) && !unm.some((u) => u.id === x.id)).reverse();
     for (const it of items) {
-      if ((it.duration || 0) < CR_MIN_MS) { mark(it.id); continue; }
+      if (!crLong(it)) { mark(it.id); continue; }
       const c = crMatch(it.name);
-      if (!c) { mark(it.id); continue; }
+      /* 손님과 안 이어진 녹음은 폰 밖으로 보내지 않고, 오빠가 직접 손님을 골라 줄 때까지 목록에만 둔다 */
+      if (!c) { unm.push({ id: it.id, name: it.name, date: it.date, duration: it.duration, size: it.size, mime: it.mime }); continue; }
       if ((it.size || 0) > CR_MAX) { c.logs.push({ d: today(), t: '📞 통화가 길어서 자동 요약을 못 했어요. 직접 적어 주세요.' }); save(); mark(it.id); continue; }
       if (manual) toast(c.name + ' 손님 통화를 정리하는 중…');
-      const f = await crCall('read', { id: it.id });
-      const bin = atob(f.data); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-      const q = new URLSearchParams({ name: c.name || '', site: c.site || '', today: TODAY() });
-      const resp = await fetch('/api/call-summary?' + q, { method: 'POST', headers: { 'content-type': it.mime || 'audio/mp4' }, body: u8 });
-      const r = await resp.json().catch(() => ({}));
-      if (resp.status === 503 && r.error === 'no_key') { if (!crKeyWarned || manual) toast('AI 연결 준비 중이에요. 조금 뒤에 다시 돼요'); crKeyWarned = true; break; }
-      if (!resp.ok || !r.ok) { if (manual) toast('정리하다 문제가 생겼어요. 다음에 다시 해 볼게요'); break; }
-      if (!r.empty) { crApply(c, r, it); n++; }
-      mark(it.id); save();
+      try { if (await crSummarize(c, it)) n++; mark(it.id); save(); }
+      catch (e) { err = e.message; break; }
     }
-    S.set('bs_cr_last', { at: Date.now(), n });
+    S.set('bs_cr_unm', unm.slice(-30));
+    S.set('bs_cr_last', { at: Date.now(), n, found: items.length, err });
+    if (err === 'no_key') toast('AI 연결 준비 중이에요. 조금 뒤에 다시 돼요');
+    else if (err) { if (manual) toast('정리하다 문제가 생겼어요. 다음에 다시 해 볼게요'); }
     if (n) { toast('📞 손님 통화 ' + n + '건을 수첩에 적었어요'); render(); }
-    else if (manual) { toast('새로 정리할 손님 통화가 없어요'); render(); }
+    else if (manual && !err) { toast(crUnmatched().length ? '손님과 안 이어진 녹음이 있어요. 아래에서 골라 주세요' : '새로 정리할 손님 통화가 없어요'); render(); }
   } catch (e) {
-    if (manual) toast('녹음을 불러오지 못했어요');
+    S.set('bs_cr_last', { at: Date.now(), n: 0, err: String(e && e.message || e) });
+    if (manual) toast('녹음을 불러오지 못했어요. 점검하기를 눌러 주세요');
   } finally { crBusy = false; }
 }
 function crCard() {
   if (!CR_NATIVE()) return '';
-  const on = S.get('bs_cr_on', false), last = S.get('bs_cr_last', null);
+  const on = S.get('bs_cr_on', false), last = S.get('bs_cr_last', null), unm = crUnmatched();
   const lastTx = last ? '마지막 확인 ' + new Date(last.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + (last.n ? ' · ' + last.n + '건 정리' : '') : '';
   return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>📞 통화 녹음 자동 기록</b><div class="mute">수첩에 있는 손님과 통화하면, 앱을 열 때 녹음을 요약해서 손님 기록에 적어요. 개인 통화는 건드리지 않아요.</div></div>' +
     '<button class="btn sm" data-crtoggle="1" aria-pressed="' + on + '" style="flex:none' + (on ? ';background:var(--acc);color:#fff' : '') + '">' + (on ? '켜짐' : '켜기') + '</button></div>' +
-    (on ? '<button class="btn" data-crnow="1">지금 불러오기</button>' + (lastTx ? '<div class="mute">' + esc(lastTx) + '</div>' : '') : '') +
+    (on ? '<button class="btn" data-crnow="1">지금 불러오기</button>' +
+      (unm.length ? '<button class="btn" data-crunm="1">손님과 안 이어진 녹음 ' + unm.length + '개 · 손님 고르기</button>' : '') +
+      (lastTx ? '<div class="mute">' + esc(lastTx) + '</div>' : '') : '') +
+    '<button class="btn ghost" data-crdiag="1">안 되면 점검하기</button>' +
     '<div class="note">갤럭시 전화 앱 → 설정 → 통화 녹음 → <b>통화 자동 녹음</b>을 켜 두세요. 30초 안 되는 통화는 건너뛰어요.</div></div>';
 }
+const crWhen = (t) => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+function crUnmSheet() {
+  const unm = crUnmatched().slice().reverse();
+  const opts = db.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko')).map((c) => '<option value="' + esc(c.id) + '">' + esc(c.name) + ' · ' + esc(c.phone || '') + '</option>').join('');
+  openSheet('<h2 style="margin:0 0 6px">손님과 안 이어진 녹음</h2><p class="mute" style="margin:0 0 12px">녹음 파일 이름이 수첩의 이름·번호와 달라서 못 이은 통화예요. 손님을 고르면 그때만 요약해요. 개인 통화는 그냥 빼세요.</p>' +
+    (unm.length ? unm.map((u) => '<div class="card" style="margin-bottom:10px"><b>' + esc(crKey(u.name) || u.name) + '</b><div class="mute">' + crWhen(u.date) + (u.duration ? ' · ' + Math.round(u.duration / 60000 * 10) / 10 + '분' : '') + '</div>' +
+      '<select class="t" data-crpick="' + esc(u.id) + '" style="margin-top:8px"><option value="">어느 손님 통화인가요?</option>' + opts + '</select>' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" data-crgo="' + esc(u.id) + '">요약해서 넣기</button><button class="btn sm ghost" data-crskip="' + esc(u.id) + '">개인 통화예요 (빼기)</button></div></div>').join('')
+      : '<p class="mute">없어요.</p>'));
+}
+async function crDiag() {
+  const rows = [];
+  const add = (ok, t) => rows.push('<li style="margin:6px 0">' + (ok === true ? '✅ ' : ok === false ? '❌ ' : 'ℹ️ ') + t + '</li>');
+  add(true, '앱으로 실행 중');
+  let d = null;
+  try { d = await crCall('diag'); } catch (e) { add(false, '폰 기능과 연결이 안 돼요 (' + esc(e && e.message || e) + '). 최신 앱으로 다시 설치해 주세요'); }
+  if (d) {
+    add(null, esc(d.model || '') + ' · 안드로이드 SDK ' + d.sdk);
+    add(!!d.granted, d.granted ? '녹음 파일 읽기 허락됨' : '녹음 파일 읽기 허락이 없어요. 위의 켜기를 다시 누르거나, 폰 설정 → 애플리케이션 → 분양수첩 → 권한 → 음악 및 오디오를 허용해 주세요');
+    if (d.granted) {
+      add(d.calls > 0, '최근 30일 통화 녹음 ' + d.calls + '개 찾음 (전체 오디오 ' + d.total + '개)');
+      const f = d.folders || {}; const keys = Object.keys(f);
+      if (keys.length) add(null, '오디오가 있는 폴더: ' + keys.slice(0, 8).map((k) => esc(k || '(최상위)') + ' ' + f[k] + '개').join(', '));
+      if (!d.calls) add(false, '통화 녹음이 안 보여요. 전화 앱 → 설정 → 통화 녹음 → 통화 자동 녹음이 켜져 있는지, 녹음 파일이 다른 폴더에 저장되는지 확인해 주세요');
+    }
+  }
+  add(S.get('bs_cr_on', false), S.get('bs_cr_on', false) ? '통화 녹음 자동 기록 켜짐' : '통화 녹음 자동 기록이 꺼져 있어요');
+  try { const r = await (await fetch('/api/call-summary')).json(); add(!!r.ready, r.ready ? '요약 서버 준비됨' : '요약 서버에 AI 키가 없어요'); } catch (e) { add(false, '요약 서버에 연결이 안 돼요'); }
+  const last = S.get('bs_cr_last', null);
+  if (last) add(last.err ? false : null, '마지막 확인 ' + crWhen(last.at) + ': 새 녹음 ' + (last.found == null ? '?' : last.found) + '개, 정리 ' + (last.n || 0) + '건' + (last.err ? ', 오류 ' + esc(last.err) : ''));
+  const unm = crUnmatched().length; if (unm) add(false, '손님과 안 이어진 녹음 ' + unm + '개. 파일 이름이 수첩 이름과 달라서예요. 손님 고르기에서 이어 주세요');
+  openSheet('<h2 style="margin:0 0 6px">통화 녹음 점검</h2><ul style="padding-left:4px;list-style:none;margin:0 0 12px">' + rows.join('') + '</ul><p class="mute">이 화면을 캡처해서 보내 주시면 원인을 바로 찾을 수 있어요.</p>');
+}
 document.addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-crtoggle],[data-crnow]'); if (!b) return;
-  if (b.dataset.crnow) { crScan(true); return; }
+  const b = e.target.closest('[data-crtoggle],[data-crnow],[data-crdiag],[data-crunm],[data-crgo],[data-crskip]'); if (!b) return;
+  const ds = b.dataset;
+  if (ds.crnow) { crScan(true); return; }
+  if (ds.crdiag) { crDiag(); return; }
+  if (ds.crunm) { crUnmSheet(); return; }
+  if (ds.crskip || ds.crgo) {
+    const id = ds.crskip || ds.crgo, unm = S.get('bs_cr_unm', []), it = unm.find((x) => x.id === id);
+    const drop = () => { S.set('bs_cr_unm', unm.filter((x) => x.id !== id)); const done = S.get('bs_cr_done', []); done.push(id); S.set('bs_cr_done', done.slice(-400)); };
+    if (ds.crskip) { drop(); crUnmSheet(); render(); return; }
+    const sel = document.querySelector('[data-crpick="' + id + '"]'), c = sel && db.find((x) => x.id === sel.value);
+    if (!c) { toast('먼저 손님을 골라 주세요'); return; }
+    if ((it.size || 0) > CR_MAX) { toast('통화가 길어서 자동 요약을 못 해요'); return; }
+    b.disabled = true; b.textContent = '정리하는 중…';
+    try { await crSummarize(c, it); save(); drop(); toast(c.name + ' 손님 기록에 통화 요약을 넣었어요'); crUnmSheet(); render(); }
+    catch (err) { toast(err.message === 'no_key' ? 'AI 연결 준비 중이에요' : '정리하지 못했어요. 다시 눌러 주세요'); b.disabled = false; b.textContent = '요약해서 넣기'; }
+    return;
+  }
   if (S.get('bs_cr_on', false)) { S.set('bs_cr_on', false); render(); toast('통화 녹음 자동 기록을 껐어요'); return; }
   try {
     const r = await crCall('requestAccess');
     if (!r || !r.granted) { toast('허락해 주셔야 녹음을 읽을 수 있어요'); return; }
     S.set('bs_cr_on', true); if (!S.get('bs_cr_since', 0)) S.set('bs_cr_since', Date.now() - 2 * 864e5);
     render(); toast('켰어요! 최근 이틀 손님 통화부터 정리할게요'); crScan(true);
-  } catch (err) { toast('켜지 못했어요. 다시 눌러 주세요'); }
+  } catch (err) { toast('켜지 못했어요. 점검하기를 눌러 주세요'); }
 });
+/* 앱(안드로이드)에서 폰 연락처로 손님 옮기기 */
+async function natContacts() {
+  try {
+    const a = await crCall('contactsAccess');
+    if (!a || !a.granted) { toast('연락처 읽기를 허락해 주셔야 해요'); return; }
+    const r = await crCall('listContacts');
+    const seen = new Set(), list = [];
+    (r.items || []).forEach((ct) => { const pr = parseCall(ct.phone || ''); if (!pr.phone) return; const k = digits(pr.phone); if (seen.has(k)) return; seen.add(k); list.push({ name: ct.name || '이름 모름', phone: pr.phone, have: db.some((c) => digits(c.phone) === k) }); });
+    if (!list.length) { toast('번호가 있는 연락처가 없어요'); return; }
+    window.__natCt = list;
+    openSheet('<h2 style="margin:0 0 6px">연락처에서 고르기</h2><input class="t" id="ctq" placeholder="이름·번호 검색" style="margin-bottom:8px">' +
+      '<div id="ctlist" style="max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:12px">' + list.map((c, i) => '<label data-ct="' + i + '" style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)"><input type="checkbox" value="' + i + '"' + (c.have ? ' disabled' : '') + ' style="width:20px;height:20px"><span style="flex:1"><b>' + esc(c.name) + '</b><br><span class="mute">' + esc(c.phone) + (c.have ? ' · 이미 있음' : '') + '</span></span></label>').join('') + '</div>' +
+      '<button class="btn main" id="ctgo" style="margin-top:10px">고른 사람 손님으로 옮기기</button>');
+    $('ctq').oninput = () => { const q = $('ctq').value.trim(); document.querySelectorAll('#ctlist [data-ct]').forEach((el) => { const c = list[+el.dataset.ct]; el.style.display = !q || c.name.includes(q) || digits(c.phone).includes(digits(q) || '@') ? '' : 'none'; }); };
+    $('ctgo').onclick = () => {
+      const picked = [...document.querySelectorAll('#ctlist input:checked')].map((x) => list[+x.value]);
+      if (!picked.length) { toast('옮길 사람을 골라 주세요'); return; }
+      picked.forEach((ct, n) => db.unshift({ id: 'c' + Date.now() + n, name: ct.name, phone: ct.phone, area: '', age: '', sex: '', site: '예전 현장', source: '연락처', from: '', step: '보류', next: '', visit: '', logs: [{ d: today(), t: '연락처에서 옮김' }] }));
+      save(); closePlus(); toast(picked.length + '명을 옮겼어요'); go('list');
+    };
+  } catch (e) { toast('연락처를 열지 못했어요. 최신 앱인지 확인해 주세요'); }
+}
 /* 앱(안드로이드)에서 파일 저장: 웹 다운로드 대신 폰 저장소에 바로 저장 */
 async function natSave(name, mime, data, open) {
   const blob = data instanceof Blob ? data : new Blob([data], { type: mime });

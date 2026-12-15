@@ -42,4 +42,6 @@
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <!-- Android 12 이하 -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- 폰 연락처에서 손님 옮기기 -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
 </manifest>
