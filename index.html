@@ -2820,7 +2820,7 @@ function vSettings() {
 
 /* ── 분양 비용·세금 계산 (계약 → 중도금 → 입주 → 입주 후) ── */
 let CX = null, CX_CID = null;
-const CX_DEF = { price: '', opt: '', dep: 10, mid: 60, mt: 'after', rate: 4.5, mon: 30, big: 0, homes: 1, adj: 0, first: 0, mgmt: '', reg: '', sell: 'none', hold: 'ge2', sv: '' };
+const CX_DEF = { price: '', opt: '', dep: 10, mid: 60, mt: 'after', rate: 4.5, mon: 30, big: 0, homes: 1, adj: 0, first: 0, mgmt: '', reg: '', sell: 'none', hold: 'ge2', sv: '', yh: 3, yl: 2, sy: 2029 };
 function cxLoad() { const c = CX_CID ? cust(CX_CID) : null; CX = Object.assign({}, CX_DEF, S.get('bs_cost_last', {}), c && c.cost ? c.cost : {}); if (c && !(c.cost && c.cost.price)) { CX.price = ''; CX.opt = ''; } }
 function cxSave() { S.set('bs_cost_last', { dep: CX.dep, mid: CX.mid, mt: CX.mt, rate: CX.rate, mon: CX.mon }); const c = CX_CID ? cust(CX_CID) : null; if (c) { c.cost = Object.assign({}, CX); save(); } }
 const cxNum = (v) => { const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; };
@@ -2829,18 +2829,35 @@ function cxBasic(t) { const B = [[1.4e7, 6, 0], [5e7, 15, 126e4], [8.8e7, 24, 57
 function cxGain(R) {
   if (CX.sell === 'none') return null;
   const v = cxNum(CX.sv) * 1e4; if (!v) return { need: true };
-  const pre = CX.sell === 'pre';
+  const pre = CX.sell === 'pre', yr = +CX.sy || 2029;
   const cost = pre ? 0 : R.base + R.acq - R.cut + R.edu + R.nong + R.reg;
   const gain = pre ? v : v - cost;
   if (gain <= 0) return { gain, tax: 0, why: '남는 돈이 없어서 양도세가 없어요' };
-  if (!pre && R.homes === 1 && CX.hold === 'ge2' && v <= 12e8) return { gain, tax: 0, why: '1세대 1주택 비과세 (2년 보유' + (R.adj ? '·2년 거주' : '') + ', 12억 이하)', free: true };
-  const base = Math.max(0, gain - 25e5);
+  if (pre) { const base = Math.max(0, gain - 25e5), r = CX.hold === 'lt1' ? 70 : 60, tax = base * r / 100; return { gain, base, tax, local: tax * 0.1, pre, how: '분양권 ' + (CX.hold === 'lt1' ? '1년 안에 팔면' : '1년 넘으면') + ' ' + r + '%' }; }
+  const Y = CX.hold === 'ge2' ? Math.max(2, Math.floor(cxNum(CX.yh) || 2)) : CX.hold === '1to2' ? 1 : 0, Z = Math.floor(cxNum(CX.yl)), one = R.homes === 1;
+  const lived = !R.adj || Z >= 2;
+  let taxable = gain, note = [], free = false;
+  if (one && Y >= 2 && lived) {
+    if (v <= 12e8) return { gain, tax: 0, free: true, why: '1세대 1주택 비과세 (2년 넘게 보유' + (R.adj ? '·2년 넘게 거주' : '') + ', 12억 이하)' };
+    taxable = gain * (v - 12e8) / v; note.push('12억 넘는 부분 ' + Math.round((v - 12e8) / v * 100) + '%만 세금 계산');
+  }
+  if (one && Y >= 2 && !lived) note.push('조정지역에서 산 집이라 2년 거주를 못 채워 비과세가 안 돼요');
+  // 장기보유특별공제
+  let ltr = 0;
+  const heavyAdd = !one && R.adj ? (R.homes === 2 ? { 2026: 20, 2027: 5, 2028: 10 }[yr] ?? 20 : { 2026: 30, 2027: 10, 2028: 15 }[yr] ?? 30) : 0;
+  if (Y >= 3 && !heavyAdd) {
+    if (one && lived && Z >= 2) ltr = yr <= 2027 ? Math.min(Y, 10) * 4 + Math.min(Z, 10) * 4 : yr === 2028 ? Math.min(Y * 2, 20) + Math.min(Z * 6, 60) : Math.min(Z * 8, 80);
+    else ltr = yr <= 2027 ? Math.min(Y * 2, 30) : yr === 2028 ? Math.max(Math.min(Y, 15), Math.min(Z * 2, 30)) : Math.min(Z * 2, 30);
+  }
+  let ltd = taxable * ltr / 100; const cap = yr === 2028 ? 20e8 : yr >= 2029 ? 10e8 : Infinity; ltd = Math.min(ltd, cap);
+  if (ltr) note.push('장기보유특별공제 ' + ltr + '% (' + cxWon(ltd) + ')');
+  const base = Math.max(0, taxable - ltd - 25e5);
+  const b = cxBasic(base), basicTax = b.tax, hv = heavyAdd ? base * heavyAdd / 100 : 0;
   let tax, how;
-  if (CX.hold === 'lt1') { tax = base * 0.7; how = '1년 안에 팔면 70%'; }
-  else if (CX.hold === '1to2') { tax = base * 0.6; how = (pre ? '1년 넘게 갖고 있다 팔면 60%' : '1~2년 안에 팔면 60%'); }
-  else if (pre) { tax = base * 0.6; how = '분양권은 1년 넘으면 60%'; }
-  else { const b = cxBasic(base); tax = b.tax; how = '2년 넘게 보유 · 기본세율 (최고 구간 ' + b.r + '%)'; }
-  return { gain, base, tax, local: tax * 0.1, how, pre, heavy: !pre && R.homes >= 2 && R.adj && CX.hold === 'ge2', high: !pre && R.homes === 1 && CX.hold === 'ge2' && v > 12e8 };
+  if (Y < 2) { const sr = Y < 1 ? 70 : 60, st = base * sr / 100; tax = Math.max(st, basicTax + hv); how = (Y < 1 ? '1년 안에' : '1~2년 안에') + ' 팔면 ' + sr + '%' + (hv && basicTax + hv > st ? ' (중과가 더 커서 중과 적용)' : ''); }
+  else { tax = basicTax + hv; how = '기본세율 (최고 구간 ' + b.r + '%)' + (heavyAdd ? ' + 다주택 중과 ' + heavyAdd + '%p' : ''); }
+  if (heavyAdd) note.push(yr + (yr >= 2029 ? '년 이후' : '년') + ' 팔 때 조정지역 ' + (R.homes === 2 ? '2주택' : '3주택 이상') + ' 중과 +' + heavyAdd + '%p · 중과 대상은 장기보유특별공제 없음');
+  return { gain, base, tax, local: tax * 0.1, how, note, heavy: !!heavyAdd };
 }
 function cxStamp(x) { return x <= 1e7 ? 0 : x <= 3e7 ? 2e4 : x <= 5e7 ? 4e4 : x <= 1e8 ? 7e4 : x <= 1e9 ? 15e4 : 35e4; }
 function cxCalc() {
@@ -2902,11 +2919,10 @@ function cxGainOut(R) {
   if (!G.tax) return hd + '<em>' + (G.free ? '비과세' : '0원') + '</em></div>' + cxRow(CX.sell === 'pre' ? '프리미엄' : '남는 돈 (매도가 − 분양가·세금·등기)', cxWon(G.gain)) + '<div class="cx-txt">' + G.why + (G.free && R.adj ? '<br><small class="mute">조정지역에서 산 집은 2년 동안 실제로 살아야 비과세예요.</small>' : '') + '</div></section>';
   return hd + '<em>' + cxWon(G.tax + G.local) + '</em></div>' +
     cxRow(CX.sell === 'pre' ? '프리미엄 (남는 돈)' : '남는 돈 (매도가 − 분양가·세금·등기)', cxWon(G.gain), CX.sell === 'pre' ? '중개수수료 같은 비용은 더 빼 줘요' : '') +
-    cxRow('양도소득세', cxWon(G.tax), G.how + ' · 기본공제 250만원 뺀 뒤') + cxRow('지방소득세 (양도세의 10%)', cxWon(G.local)) +
+    cxRow('양도소득세', cxWon(G.tax), G.how + ' · 기본공제 250만원 뺀 뒤' + (G.pre ? '' : ' · 2026.12 개정 세법 기준')) + cxRow('지방소득세 (양도세의 10%)', cxWon(G.local)) +
     cxRow('손에 남는 돈 (대략)', cxWon(G.gain - G.tax - G.local), '', true) +
-    (G.heavy ? '<div class="cx-txt cx-alert">⚠️ 조정지역 다주택자는 중과(+20~30%p)가 붙을 수 있어요. 2027년부터 완화하는 개편안이 나와 있어 세무사 확인이 꼭 필요해요.</div>' : '') +
-    (G.high ? '<div class="cx-txt cx-alert">⚠️ 12억이 넘으면 1주택도 넘는 부분만큼 세금이 나와요. 이 금액은 그걸 반영 못 했으니 세무사 확인이 필요해요.</div>' : '') +
-    (!G.pre && CX.hold === 'ge2' ? '<div class="cx-txt mute" style="font-size:12px">3년 넘게 가지고 있으면 장기보유특별공제로 더 줄어요. 여기엔 안 넣었어요.</div>' : '') + '</section>';
+    (G.note && G.note.length ? '<div class="cx-txt" style="font-size:13px">' + G.note.map((x) => '· ' + esc(x)).join('<br>') + '</div>' : '') +
+    (G.heavy ? '<div class="cx-txt cx-alert">⚠️ 지방 저가 주택 등 중과에서 빠지는 경우가 많아요. 다주택자는 세무사 확인이 꼭 필요해요.</div>' : '') + '</section>';
 }
 function cxText() {
   const R = cxCalc(), c = CX_CID ? cust(CX_CID) : null, L = [];
@@ -2943,7 +2959,7 @@ function vCost() {
     '<span class="cx-l">전용면적</span>' + cxSeg('big', [[0, '85㎡ 이하'], [1, '85㎡ 초과']]) +
     (+CX.homes === 1 ? '<span class="cx-l">생애 첫 집인가요?</span>' + cxSeg('first', [[0, '아니요'], [1, '네 (본인·배우자 모두 처음)']]) : '') +
     '<div class="cx-t">팔 때 (양도세 대략)</div>' + cxSeg('sell', [['none', '안 볼래요'], ['pre', '입주 전 분양권으로'], ['post', '입주한 뒤 집으로']]) +
-    (CX.sell === 'none' ? '' : '<span class="cx-l">얼마나 갖고 있다 팔아요?</span>' + cxSeg('hold', CX.sell === 'pre' ? [['lt1', '1년 안에'], ['ge2', '1년 넘게']] : [['lt1', '1년 안에'], ['1to2', '1~2년'], ['ge2', '2년 넘게']]) + '<div class="cx-2">' + cxIn('sv', CX.sell === 'pre' ? '받을 프리미엄(웃돈)' : '팔 때 예상 가격', '만원', CX.sell === 'pre' ? '예: 3000' : '예: 50000') + '</div>') +
+    (CX.sell === 'none' ? '' : '<span class="cx-l">얼마나 갖고 있다 팔아요?</span>' + cxSeg('hold', CX.sell === 'pre' ? [['lt1', '1년 안에'], ['ge2', '1년 넘게']] : [['lt1', '1년 안에'], ['1to2', '1~2년'], ['ge2', '2년 넘게']]) + (CX.sell === 'post' && CX.hold === 'ge2' ? '<div class="cx-2">' + cxIn('yh', '갖고 있는 기간', '년', '3') + cxIn('yl', '실제 산 기간', '년', '2') + '</div>' : '') + (CX.sell === 'post' ? '<span class="cx-l">파는 해 (세법이 해마다 달라요)</span>' + cxSeg('sy', [[2027, '2027년'], [2028, '2028년'], [2029, '2029년 이후']]) : '') + '<div class="cx-2">' + cxIn('sv', CX.sell === 'pre' ? '받을 프리미엄(웃돈)' : '팔 때 예상 가격', '만원', CX.sell === 'pre' ? '예: 3000' : '예: 50000') + '</div>') +
     '<details class="cx-more"><summary>등기비 · 선수관리비 직접 넣기</summary><div class="cx-2">' + cxIn('reg', '등기·법무비', '만원', '자동 계산') + cxIn('mgmt', '선수관리비', '만원', +CX.big ? '60' : '40') + '</div></details></section>' +
     '<div id="cxOut">' + cxOut() + '</div>';
 }
