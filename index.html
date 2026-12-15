@@ -52,34 +52,6 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 .cx-txt{font-size:14px;line-height:1.75}
 .cx-tot{background:var(--soft);border-radius:var(--r);padding:6px 14px}.cx-tot .cx-r:first-child{border-top:0}
 .cx-warn{font-size:13px;line-height:1.6;color:var(--noteInk);background:var(--note);border-radius:14px;padding:10px 12px;margin:0}
-
-.cx-top{padding:14px}.cx-top .cx-iw input{font-size:20px;padding:15px 50px 15px 14px}.cx-top .cx-f{font-size:14px}
-.cx-pns{display:flex;flex-direction:column;gap:8px}
-.cx-pn{background:var(--card);border:1px solid var(--line);border-radius:16px}
-.cx-pn>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}.cx-pn>summary::-webkit-details-marker{display:none}
-.cx-pi{font-size:20px;flex:none}.cx-pt{display:flex;flex-direction:column;min-width:0;flex:1}.cx-pt b{font-size:15px}.cx-pt small{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cx-pc{flex:none;font-size:13px;font-weight:700;color:var(--acc);background:var(--soft);border-radius:999px;padding:6px 12px}
-.cx-pn[open] .cx-pc{background:var(--acc);color:#fff}
-.cx-pb{display:flex;flex-direction:column;gap:10px;padding:0 14px 14px}
-.cx-hero{background:var(--card);border:2px solid var(--acc);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:4px}
-.cx-ht{font-family:var(--hf);font-size:18px;margin-bottom:6px}
-.cx-hr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
-.cx-hr .cx-n{width:30px;height:30px;font-size:15px;background:var(--acc);color:#fff}
-.cx-hl{display:flex;flex-direction:column;min-width:0;flex:1}.cx-hl b{font-size:17px}.cx-hl small{font-size:12.5px;color:var(--mute);line-height:1.35}
-.cx-hr em{font-style:normal;font-weight:800;font-size:20px;white-space:nowrap;color:var(--ink)}
-.cx-hr.zero em{color:#2E8F68}
-.cx-all{display:flex;flex-direction:column;gap:4px;margin-top:10px;background:var(--soft);border-radius:16px;padding:14px}
-.cx-all span{font-weight:700;font-size:16px;display:flex;flex-direction:column}.cx-all small{font-weight:500;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.4}
-.cx-all b{font-size:26px;color:var(--acc);white-space:nowrap;align-self:flex-end}
-.cx-sub{font-family:var(--hf);font-size:17px;margin-top:8px}.cx-sub span{font-family:inherit;font-size:12px;color:var(--mute);margin-left:6px;font-family:'Pretendard Variable',sans-serif}
-details.cx-st{padding:0}details.cx-st>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px;cursor:pointer}details.cx-st>summary::-webkit-details-marker{display:none}
-details.cx-st>summary b{font-size:16px}details.cx-st>summary em{margin-left:auto;font-style:normal;font-weight:800;font-size:17px;color:var(--ink);white-space:nowrap}
-.cx-chev{display:inline-flex;width:18px;height:18px;color:var(--mute);transition:transform .2s;flex:none}.cx-chev svg{width:18px;height:18px}
-details[open]>summary .cx-chev{transform:rotate(90deg)}
-.cx-body{padding:0 14px 12px}
-.cx-flat{padding:14px}
-.cx-r{font-size:15px}.cx-r small{font-size:12.5px}
-.cx-copy{min-height:56px;font-size:16px}
 .dt-cost{width:100%;margin-top:10px}
 .cx-cash{margin-top:8px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}.cx-cash b{color:var(--acc);font-size:17px}
 </style>
@@ -2912,56 +2884,45 @@ function cxCalc() {
 function cxSeg(k, opts) { return '<div class="cx-seg">' + opts.map(([v, l]) => '<button data-cxset="' + k + '|' + v + '" aria-pressed="' + (String(CX[k]) === String(v)) + '">' + l + '</button>').join('') + '</div>'; }
 function cxIn(k, label, unit, ph, step) { return '<label class="cx-f"><span>' + label + '</span><span class="cx-iw"><input class="t cx" inputmode="decimal" data-cx="' + k + '" value="' + esc(CX[k]) + '" placeholder="' + esc(ph || '') + '"' + (step ? ' step="' + step + '"' : '') + '><i>' + unit + '</i></span></label>'; }
 function cxRow(l, v, sub, strong) { return '<div class="cx-r' + (strong ? ' st' : '') + '"><span>' + l + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + v + '</b></div>'; }
-const CX_OPEN = {};
-document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.cxo) CX_OPEN[d.dataset.cxo] = d.open; }, true);
-const cxDet = (k, cls, head, body) => '<details class="' + cls + '" data-cxo="' + k + '"' + (CX_OPEN[k] ? ' open' : '') + '><summary>' + head + '</summary><div class="cx-body">' + body + '</div></details>';
 function cxOut() {
   const R = cxCalc();
-  if (!R.P) return '<div class="cx-empty">👆 분양가를 넣으면<br>언제, 얼마가 드는지 바로 나와요</div>';
+  if (!R.P) return '<div class="cx-empty">분양가를 넣으면 계약부터 입주까지<br>언제, 얼마가 드는지 바로 나와요</div>';
   const loanTx = CX.mt === 'free' ? '중도금 무이자 대출' : CX.mt === 'after' ? '중도금 이자후불 대출' : '대출 없이 내 돈';
   const rateTx = R.heavy ? '중과 ' + R.r + '%' : R.r + '%';
-  const cash3 = CX.mt === 'self' ? R.step3 : R.step3 - R.midAmt, G = cxGain(R);
-  const hs = (n, t, sub, v, cls) => '<div class="cx-hr' + (cls ? ' ' + cls : '') + '"><span class="cx-n">' + n + '</span><span class="cx-hl"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><em>' + v + '</em></div>';
-  const head = (n, t, v) => '<span class="cx-n">' + n + '</span><b>' + t + '</b><em>' + v + '</em><i class="cx-chev">' + IC(I_CHEV) + '</i>';
-  const hero = '<section class="cx-hero"><div class="cx-ht">한눈에 보기 · 내 돈이 나가는 때</div>' +
-    hs(1, '계약할 때', '계약금 ' + R.dep + '% + 인지세', cxWon(R.step1)) +
-    hs(2, '중도금', CX.mt === 'self' ? '내 돈으로 나눠서' : loanTx, CX.mt === 'self' ? cxWon(R.step2) : '0원', CX.mt === 'self' ? '' : 'zero') +
-    hs(3, '입주할 때', CX.mt === 'self' ? '잔금 + 세금 + 등기' : '잔금대출로 갈아탄 뒤 내 현금', cxWon(cash3)) +
-    (G && !G.need ? hs(4, '팔 때 세금', CX.sell === 'pre' ? '분양권 양도세' : '양도세', G.tax ? cxWon(G.tax + G.local) : (G.free ? '비과세' : '0원')) : '') +
-    '<div class="cx-all"><span>다 합치면<small>분양가·옵션 ' + cxWon(R.base) + ' + 세금·부대비용 ' + cxWon(R.extra + R.mgmt) + '</small></span><b>' + cxWon(R.base + R.extra + R.mgmt) + '</b></div></section>';
-  const s1 = cxRow('계약금 ' + R.dep + '%', cxWon(R.depAmt)) + (R.O ? cxRow('확장·옵션 계약금 10%', cxWon(R.optDep), '옵션은 보통 따로 계약해요') : '') + cxRow('인지세', cxWon(R.stamp), '계약서에 붙이는 세금 · 누가 내는지는 현장마다 달라요');
-  const s2 = cxRow('중도금 ' + R.mid + '%', cxWon(R.midAmt), loanTx + (CX.mt === 'self' ? '' : ' · 은행이 대신 내 줘요')) +
-    (CX.mt === 'after' ? cxRow('쌓이는 대출 이자 (대략)', cxWon(R.interest), '연 ' + cxNum(CX.rate) + '%, ' + cxNum(CX.mon) + '개월 · 입주 때 한꺼번에') : '') + (CX.mt === 'free' ? cxRow('대출 이자', '0원', '시행사가 대신 내 줘요') : '');
-  const s3 = cxRow('잔금 ' + R.bal + '%', cxWon(R.balAmt)) + (R.O ? cxRow('확장·옵션 잔금', cxWon(R.optBal)) : '') +
-    (CX.mt === 'self' ? '' : cxRow('중도금 대출 갚기', cxWon(R.midAmt), '보통 잔금대출(주택담보대출)로 갈아타요')) + (CX.mt === 'after' ? cxRow('중도금 이자 정산 (대략)', cxWon(R.interest)) : '') +
+  return '<section class="cx-st s1"><div class="cx-h"><span class="cx-n">1</span><b>계약할 때</b><em>' + cxWon(R.step1) + '</em></div>' +
+    cxRow('계약금 ' + R.dep + '%', cxWon(R.depAmt)) + (R.O ? cxRow('확장·옵션 계약금 10%', cxWon(R.optDep), '옵션은 보통 따로 계약해요') : '') +
+    cxRow('인지세', cxWon(R.stamp), '계약서에 붙이는 세금 · 누가 내는지는 현장마다 달라요') + '</section>' +
+    '<section class="cx-st s2"><div class="cx-h"><span class="cx-n">2</span><b>중도금 (입주 전까지 나눠서)</b><em>' + (CX.mt === 'self' ? cxWon(R.step2) : '내 돈 0원') + '</em></div>' +
+    cxRow('중도금 ' + R.mid + '%', cxWon(R.midAmt), loanTx + (CX.mt === 'self' ? '' : ' · 은행이 대신 내 줘요')) +
+    (CX.mt === 'after' ? cxRow('쌓이는 대출 이자 (대략)', cxWon(R.interest), '연 ' + cxNum(CX.rate) + '%, ' + cxNum(CX.mon) + '개월 · 매달 안 내고 입주 때 한꺼번에') : '') +
+    (CX.mt === 'free' ? cxRow('대출 이자', '0원', '시행사가 대신 내 줘요') : '') + '</section>' +
+    '<section class="cx-st s3"><div class="cx-h"><span class="cx-n">3</span><b>입주할 때 (잔금)</b><em>' + cxWon(R.step3) + '</em></div>' +
+    cxRow('잔금 ' + R.bal + '%', cxWon(R.balAmt)) + (R.O ? cxRow('확장·옵션 잔금', cxWon(R.optBal)) : '') +
+    (CX.mt === 'self' ? '' : cxRow('중도금 대출 갚기', cxWon(R.midAmt), '보통 잔금대출(주택담보대출)로 갈아타요')) +
+    (CX.mt === 'after' ? cxRow('중도금 이자 정산 (대략)', cxWon(R.interest)) : '') +
     cxRow('취득세 ' + rateTx, cxWon(R.acq), R.homes + '주택' + (R.adj ? ' · 조정지역' : '') + ' 기준 · 잔금 낸 날부터 60일 안에') +
     (R.cut ? cxRow('생애최초 감면', '- ' + cxWon(R.cut), '12억 이하 · 3년 안에 실거주해야 해요') : '') +
     cxRow('지방교육세', cxWon(R.edu)) + (R.big ? cxRow('농어촌특별세', cxWon(R.nong), '전용 85㎡ 넘는 집') : '') +
-    cxRow('등기·법무사 비용 (대략)', cxWon(R.reg), '견적 받으면 위 \'더 자세히\'에서 바꿔요') + cxRow('선수관리비', cxWon(R.mgmt), '첫 관리비 예치금 · 팔 때 돌려받아요') +
-    (CX.mt === 'self' ? '' : cxRow('잔금대출로 갈아타면 내 현금', cxWon(cash3), '', true));
-  const s4 = '<div class="cx-txt">· <b>재산세</b>: 매년 7월·9월 (6월 1일 집 주인에게)<br>· <b>종부세</b>: 공시가격 9억(1주택 12억) 넘을 때만<br>· <b>양도세</b>: 위 \'팔 때\'를 고르면 계산돼요</div>';
-  return hero + '<div class="cx-sub">자세히 보기 <span>누르면 펼쳐져요</span></div>' +
-    cxDet('s1', 'cx-st s1', head(1, '계약할 때', cxWon(R.step1)), s1) +
-    cxDet('s2', 'cx-st s2', head(2, '중도금', CX.mt === 'self' ? cxWon(R.step2) : '내 돈 0원'), s2) +
-    cxDet('s3', 'cx-st s3', head(3, '입주할 때 (잔금 전체)', cxWon(R.step3)), s3) +
-    cxGainOut(R) +
-    cxDet('s4', 'cx-st s4', head(G && !G.need ? 5 : 4, '입주한 뒤 세금', ''), s4) +
-    '<p class="cx-warn">⚠️ 예상 금액이에요. 계약 전 현장·은행·세무사에게 꼭 확인하세요.' + (R.homes === 2 ? ' 예전 집을 3년 안에 팔면(일시적 2주택) 1주택 세율이 될 수 있어요.' : '') + ' 분양권도 주택 수에 들어가요.</p>' +
-    '<button class="btn main cx-copy" id="cxCopy">' + IC(I_COPY) + ' 손님에게 보낼 글로 복사</button><div class="note" id="cxCopySt"></div>';
+    cxRow('등기·법무사 비용 (대략)', cxWon(R.reg), '법무사 견적 받으면 위에서 바꿔 넣으세요') +
+    cxRow('선수관리비', cxWon(R.mgmt), '첫 관리비 예치금 · 팔 때 돌려받아요') +
+    (CX.mt === 'self' ? '' : '<div class="cx-cash">중도금 대출을 잔금대출로 갈아타면<br>입주 때 내 현금은 약 <b>' + cxWon(R.step3 - R.midAmt) + '</b></div>') + '</section>' +
+    '<section class="cx-st s4"><div class="cx-h"><span class="cx-n">4</span><b>입주한 뒤</b></div>' +
+    '<div class="cx-txt">· <b>재산세</b>: 매년 6월 1일 집 주인에게 7월·9월에 나와요. 공시가격이 나와야 정확히 계산돼요.<br>· <b>종부세</b>: 공시가격 합계가 9억(1주택은 12억)을 넘을 때만 나와요.' + (CX.sell === 'none' ? '<br>· <b>팔 때 양도세</b>: 위 \'팔 때\'를 고르면 대략 계산해 드려요.' : '') + '</div></section>' + cxGainOut(R) +
+    '<section class="cx-tot"><div>' + cxRow('분양가 + 옵션', cxWon(R.base)) + cxRow('세금·이자·부대비용', cxWon(R.extra + R.mgmt), '인지세 + 취득세 등 + 이자 + 등기 + 관리비') + cxRow('모두 합치면', cxWon(R.base + R.extra + R.mgmt), '', true) + '</div></section>' +
+    '<p class="cx-warn">⚠️ 예상 금액이에요. 세법과 대출 조건은 바뀔 수 있으니 계약 전 현장·은행·세무사에게 꼭 확인하세요.' + (R.homes === 2 ? ' 새 집 잔금 후 3년 안에 예전 집을 팔면(일시적 2주택) 1주택 세율이 적용될 수 있어요.' : '') + ' 분양권도 주택 수에 들어가요.</p>' +
+    '<button class="btn main" id="cxCopy">' + IC(I_COPY) + ' 손님에게 보낼 글로 복사</button><div class="note" id="cxCopySt"></div>';
 }
 function cxGainOut(R) {
   const G = cxGain(R); if (!G) return '';
-  const t = CX.sell === 'pre' ? '분양권으로 팔 때' : '입주 후 팔 때';
-  const head = (v) => '<span class="cx-n">4</span><b>' + t + '</b><em>' + v + '</em><i class="cx-chev">' + IC(I_CHEV) + '</i>';
-  const gl = CX.sell === 'pre' ? '프리미엄 (남는 돈)' : '남는 돈 (매도가 − 분양가·세금·등기)';
-  if (G.need) return '<div class="cx-st s5 cx-flat"><div class="cx-txt mute">' + (CX.sell === 'pre' ? '받을 프리미엄' : '팔 때 예상 가격') + '을 넣으면 양도세가 나와요.</div></div>';
-  if (!G.tax) return cxDet('s5', 'cx-st s5', head(G.free ? '비과세' : '0원'), cxRow(gl, cxWon(G.gain)) + '<div class="cx-txt">' + G.why + (G.free && R.adj ? '<br><small class="mute">조정지역에서 산 집은 2년 동안 실제로 살아야 비과세예요.</small>' : '') + '</div>');
-  return cxDet('s5', 'cx-st s5', head(cxWon(G.tax + G.local)),
-    cxRow(gl, cxWon(G.gain), CX.sell === 'pre' ? '중개수수료 같은 비용은 더 빼 줘요' : '') +
+  const hd = '<section class="cx-st s5"><div class="cx-h"><span class="cx-n">5</span><b>' + (CX.sell === 'pre' ? '분양권으로 팔 때' : '입주 후 집을 팔 때') + '</b>';
+  if (G.need) return hd + '</div><div class="cx-txt mute">' + (CX.sell === 'pre' ? '받을 프리미엄' : '팔 때 예상 가격') + '을 넣으면 양도세가 나와요.</div></section>';
+  if (!G.tax) return hd + '<em>' + (G.free ? '비과세' : '0원') + '</em></div>' + cxRow(CX.sell === 'pre' ? '프리미엄' : '남는 돈 (매도가 − 분양가·세금·등기)', cxWon(G.gain)) + '<div class="cx-txt">' + G.why + (G.free && R.adj ? '<br><small class="mute">조정지역에서 산 집은 2년 동안 실제로 살아야 비과세예요.</small>' : '') + '</div></section>';
+  return hd + '<em>' + cxWon(G.tax + G.local) + '</em></div>' +
+    cxRow(CX.sell === 'pre' ? '프리미엄 (남는 돈)' : '남는 돈 (매도가 − 분양가·세금·등기)', cxWon(G.gain), CX.sell === 'pre' ? '중개수수료 같은 비용은 더 빼 줘요' : '') +
     cxRow('양도소득세', cxWon(G.tax), G.how + ' · 기본공제 250만원 뺀 뒤' + (G.pre ? '' : ' · 2026.12 개정 세법 기준')) + cxRow('지방소득세 (양도세의 10%)', cxWon(G.local)) +
     cxRow('손에 남는 돈 (대략)', cxWon(G.gain - G.tax - G.local), '', true) +
     (G.note && G.note.length ? '<div class="cx-txt" style="font-size:13px">' + G.note.map((x) => '· ' + esc(x)).join('<br>') + '</div>' : '') +
-    (G.heavy ? '<div class="cx-txt cx-alert">⚠️ 지방 저가 주택 등 중과에서 빠지는 경우가 많아요. 다주택자는 세무사 확인이 꼭 필요해요.</div>' : ''));
+    (G.heavy ? '<div class="cx-txt cx-alert">⚠️ 지방 저가 주택 등 중과에서 빠지는 경우가 많아요. 다주택자는 세무사 확인이 꼭 필요해요.</div>' : '') + '</section>';
 }
 function cxText() {
   const R = cxCalc(), c = CX_CID ? cust(CX_CID) : null, L = [];
@@ -2983,31 +2944,24 @@ function cxText() {
   L.push('※ 예상 금액이며 세법·대출 조건에 따라 달라질 수 있어요.');
   return L.join('\n');
 }
-function cxSum(k) {
-  const mt = { free: '무이자', after: '이자후불', self: '내 돈으로' }[CX.mt];
-  if (k === 'pay') return '계약금 ' + cxNum(CX.dep) + '% · 중도금 ' + cxNum(CX.mid) + '% ' + mt;
-  if (k === 'who') return (+CX.homes >= 4 ? '4채 이상' : CX.homes + '채') + ' · ' + (+CX.adj ? '조정지역' : '비조정') + ' · ' + (+CX.big ? '85㎡ 초과' : '85㎡ 이하') + (+CX.homes === 1 && +CX.first ? ' · 첫 집' : '');
-  if (k === 'sell') return CX.sell === 'none' ? '안 봄' : CX.sell === 'pre' ? '분양권으로' : '입주 후 집으로';
-  return '';
-}
-function cxPanel(k, icon, title, body) { return '<details class="cx-pn" data-cxo="p_' + k + '"' + (CX_OPEN['p_' + k] ? ' open' : '') + '><summary><span class="cx-pi">' + icon + '</span><span class="cx-pt"><b>' + title + '</b><small id="cxs_' + k + '">' + esc(cxSum(k)) + '</small></span><span class="cx-pc">바꾸기</span></summary><div class="cx-pb">' + body + '</div></details>'; }
 function vCost() {
   if (!CX) cxLoad();
   const c = CX_CID ? cust(CX_CID) : null;
-  return back(c ? 'detail' : 'more', c ? c.name + ' 손님' : '더보기') + '<h1>💰 분양 비용·세금</h1>' +
-    '<section class="card cx-top"><div class="cx-2">' + cxIn('price', '분양가', '만원', '예: 43900') + cxIn('opt', '확장·옵션', '만원', '예: 1200') + '</div></section>' +
-    '<div class="cx-pns">' +
-    cxPanel('pay', '💳', '납부 조건', '<div class="cx-2">' + cxIn('dep', '계약금', '%', '10') + cxIn('mid', '중도금', '%', '60') + '</div>' +
-      '<span class="cx-l">중도금은</span>' + cxSeg('mt', [['free', '무이자'], ['after', '이자후불'], ['self', '내 돈으로']]) +
-      (CX.mt === 'after' ? '<div class="cx-2">' + cxIn('rate', '대출 금리', '%', '4.5') + cxIn('mon', '입주까지', '개월', '30') + '</div>' : '')) +
-    cxPanel('who', '👤', '손님 상황', '<span class="cx-l">이 집 포함, 입주 때 집이 몇 채?</span>' + cxSeg('homes', [[1, '1채'], [2, '2채'], [3, '3채'], [4, '4채 이상']]) +
-      '<span class="cx-l">조정대상지역인가요?</span>' + cxSeg('adj', [[0, '아니요'], [1, '네']]) +
-      '<span class="cx-l">전용면적</span>' + cxSeg('big', [[0, '85㎡ 이하'], [1, '85㎡ 초과']]) +
-      (+CX.homes === 1 ? '<span class="cx-l">생애 첫 집인가요?</span>' + cxSeg('first', [[0, '아니요'], [1, '네 (부부 모두 처음)']]) : '')) +
-    cxPanel('sell', '🏷️', '팔 때 양도세', cxSeg('sell', [['none', '안 볼래요'], ['pre', '분양권으로'], ['post', '입주 후 집으로']]) +
-      (CX.sell === 'none' ? '' : '<span class="cx-l">얼마나 갖고 있다 팔아요?</span>' + cxSeg('hold', CX.sell === 'pre' ? [['lt1', '1년 안에'], ['ge2', '1년 넘게']] : [['lt1', '1년 안에'], ['1to2', '1~2년'], ['ge2', '2년 넘게']]) + (CX.sell === 'post' && CX.hold === 'ge2' ? '<div class="cx-2">' + cxIn('yh', '갖고 있는 기간', '년', '3') + cxIn('yl', '실제 산 기간', '년', '2') + '</div>' : '') + (CX.sell === 'post' ? '<span class="cx-l">파는 해 (세법이 해마다 달라요)</span>' + cxSeg('sy', [[2027, '2027년'], [2028, '2028년'], [2029, '2029년 이후']]) : '') + '<div class="cx-2">' + cxIn('sv', CX.sell === 'pre' ? '받을 프리미엄' : '팔 때 예상 가격', '만원', CX.sell === 'pre' ? '예: 3000' : '예: 50000') + '</div>')) +
-    cxPanel('etc', '🧾', '더 자세히', '<div class="cx-2">' + cxIn('reg', '등기·법무비', '만원', '자동 계산') + cxIn('mgmt', '선수관리비', '만원', +CX.big ? '60' : '40') + '</div>') +
-    '</div><div id="cxOut">' + cxOut() + '</div>';
+  return back(c ? 'detail' : 'more', c ? c.name + ' 손님' : '더보기') + '<h1>💰 분양 비용·세금</h1><div class="mute" style="margin-top:-6px">계약부터 입주까지 언제, 얼마가 드는지 한눈에 보여 드려요</div>' +
+    '<section class="card cx-form"><div class="cx-t">분양가</div>' +
+    '<div class="cx-2">' + cxIn('price', '분양가', '만원', '예: 43900') + cxIn('opt', '확장·옵션', '만원', '예: 1200') + '</div>' +
+    '<div class="cx-t">납부 조건</div><div class="cx-2">' + cxIn('dep', '계약금', '%', '10') + cxIn('mid', '중도금', '%', '60') + '</div>' +
+    '<span class="cx-l">중도금은</span>' + cxSeg('mt', [['free', '무이자'], ['after', '이자후불'], ['self', '내 돈으로']]) +
+    (CX.mt === 'after' ? '<div class="cx-2">' + cxIn('rate', '대출 금리', '%', '4.5') + cxIn('mon', '입주까지', '개월', '30') + '</div>' : '') +
+    '<div class="cx-t">손님 상황 (세금에 영향)</div>' +
+    '<span class="cx-l">이 집 포함, 입주 때 집이 몇 채?</span>' + cxSeg('homes', [[1, '1채'], [2, '2채'], [3, '3채'], [4, '4채 이상']]) +
+    '<span class="cx-l">조정대상지역인가요?</span>' + cxSeg('adj', [[0, '아니요'], [1, '네']]) +
+    '<span class="cx-l">전용면적</span>' + cxSeg('big', [[0, '85㎡ 이하'], [1, '85㎡ 초과']]) +
+    (+CX.homes === 1 ? '<span class="cx-l">생애 첫 집인가요?</span>' + cxSeg('first', [[0, '아니요'], [1, '네 (본인·배우자 모두 처음)']]) : '') +
+    '<div class="cx-t">팔 때 (양도세 대략)</div>' + cxSeg('sell', [['none', '안 볼래요'], ['pre', '입주 전 분양권으로'], ['post', '입주한 뒤 집으로']]) +
+    (CX.sell === 'none' ? '' : '<span class="cx-l">얼마나 갖고 있다 팔아요?</span>' + cxSeg('hold', CX.sell === 'pre' ? [['lt1', '1년 안에'], ['ge2', '1년 넘게']] : [['lt1', '1년 안에'], ['1to2', '1~2년'], ['ge2', '2년 넘게']]) + (CX.sell === 'post' && CX.hold === 'ge2' ? '<div class="cx-2">' + cxIn('yh', '갖고 있는 기간', '년', '3') + cxIn('yl', '실제 산 기간', '년', '2') + '</div>' : '') + (CX.sell === 'post' ? '<span class="cx-l">파는 해 (세법이 해마다 달라요)</span>' + cxSeg('sy', [[2027, '2027년'], [2028, '2028년'], [2029, '2029년 이후']]) : '') + '<div class="cx-2">' + cxIn('sv', CX.sell === 'pre' ? '받을 프리미엄(웃돈)' : '팔 때 예상 가격', '만원', CX.sell === 'pre' ? '예: 3000' : '예: 50000') + '</div>') +
+    '<details class="cx-more"><summary>등기비 · 선수관리비 직접 넣기</summary><div class="cx-2">' + cxIn('reg', '등기·법무비', '만원', '자동 계산') + cxIn('mgmt', '선수관리비', '만원', +CX.big ? '60' : '40') + '</div></details></section>' +
+    '<div id="cxOut">' + cxOut() + '</div>';
 }
 
 const VIEWS = { cost: vCost, help: vHelp, edit: vEdit, game: vGame, grun: vGrun, ai: vAI, play: vPlay, more: vMore, sites: vSites, site: vSite, tools: vMore, remindset: vRemindSet, bcard: vCard, scan: vScan, today: vToday, list: vList, detail: vDetail, add: vAdd, report: vReport, msg: vMsg, match: vMatch, settings: vSettings };
@@ -3446,7 +3400,7 @@ document.addEventListener('click', (e) => {
   if (t.id === 'x_copy') { copy($('x_text').value, $('x_ok'), '복사했어요.'); return; }
 });
 document.addEventListener('input', (e) => {
-  if (e.target.dataset && e.target.dataset.cx) { CX[e.target.dataset.cx] = e.target.value; cxSave(); const o = $('cxOut'); if (o) o.innerHTML = cxOut(); ['pay', 'who', 'sell'].forEach((k) => { const x = $('cxs_' + k); if (x) x.textContent = cxSum(k); }); return; }
+  if (e.target.dataset && e.target.dataset.cx) { CX[e.target.dataset.cx] = e.target.value; cxSave(); const o = $('cxOut'); if (o) o.innerHTML = cxOut(); return; }
   if (e.target.id === 'siteInfo') { const st = me.sites[S.get('bs_from_site', 0)]; if (st) { st.info = e.target.value; save(); const x = $('siteSt'); if (x) x.textContent = '저장됐어요'; } return; }
   if (e.target.id === 'dayMemo') { const k = S.get('bs_sel_day', TODAY()); me.memos[k] = e.target.value; if (!e.target.value.trim()) delete me.memos[k]; save(); const st = $('memoSt'); if (st) st.textContent = '저장됐어요'; return; }
   if (e.target.id === 'q') { S.set('bs_q', e.target.value); const pos = e.target.selectionStart; render(); const q = $('q'); q.focus(); q.setSelectionRange(pos, pos); }
