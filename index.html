@@ -176,6 +176,19 @@ textarea.msg:focus{border-color:var(--acc)}
 .steps button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .tl{margin-top:8px;border-left:2px solid var(--line);margin-left:6px}
 .log{position:relative;display:flex;flex-direction:column;gap:2px;padding:6px 0 12px 16px}
+.ls-delgo{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:700}
+.ls-ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-weight:800;font-size:15px;color:transparent}
+.ls-main[aria-pressed=true] .ls-ck{background:#C2382B;border-color:#C2382B;color:#fff}
+.ls-delbar{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:520px;margin:0 auto;display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.ls-delbar .btn{min-height:52px;flex:1;margin:0}.ls-delbar .go{flex:1.6;background:#C2382B;color:#fff}.ls-delbar .go:disabled{opacity:.4}
+body:has(.ls-delbar) nav{display:none}
+.undo{position:fixed;left:16px;right:16px;bottom:104px;z-index:21;max-width:488px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--card);border-radius:16px;padding:8px 8px 8px 16px;font-size:15px;font-weight:600}
+.undo button{flex:none;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-size:15px;font-weight:800;background:var(--card);color:var(--ink)}
+.log-b{display:block;width:100%;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.log-h{display:flex;justify-content:space-between;align-items:center;min-height:32px}
+.log-e{font-size:13px;font-weight:700;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.log-t{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+button.dt-meta{border:0;background:none;padding:0;text-align:left;font-family:inherit;cursor:pointer}
 .log::before{content:"";position:absolute;left:-7px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--acc)}
 .log:first-child::before{background:var(--acc)}
 .chk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:60px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
@@ -975,7 +988,7 @@ function nav() {
 }
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const korDate = () => { const d = new Date(); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DAYS[d.getDay()] + '요일'; };
-function go(v, id) { gameStop(); view = v; if (id !== undefined) curId = id; render(); window.scrollTo(0, 0); }
+function go(v, id) { gameStop(); DEL = null; { const u = $('undoBar'); if (u) u.remove(); } view = v; if (id !== undefined) curId = id; render(); window.scrollTo(0, 0); }
 const cust = (id) => db.find((c) => c.id === id);
 const IC = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
 const I_BACK = '<path d="M15 18l-6-6 6-6"/>', I_USER = '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>', I_CHEV = '<path d="M9 18l6-6-6-6"/>', I_PLUS = '<path d="M12 5v14M5 12h14"/>', I_CAM = '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>', I_PHONE = '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>', I_MSG = '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', I_MIC = '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>', I_PIN = '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>', I_COPY = '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', I_SPARK = '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>';
@@ -983,7 +996,7 @@ const back = (to, label) => '<div class="bar"><button class="iconbtn" data-go="'
 const meBtn = '<button class="iconbtn" data-go="settings" aria-label="내 정보">' + IC(I_USER) + '</button>';
 function toast(t) { let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.append(el); } el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
 const stepTag = (s) => '<span class="tag' + (s === '통화함' ? '' : s === '보류' ? ' g' : ' b') + '">' + esc(s) + '</span>';
-const card = (c, sub) => '<button class="item rowi" data-open="' + c.id + '"><span class="av">' + esc((c.name || '?').charAt(0)) + '</span><span class="mid"><span style="display:flex;align-items:center;gap:6px"><span class="name">' + esc(c.name) + '</span>' + stepTag(c.step) + '</span><span class="mute">' + esc(sub || (c.site + ' · ' + (c.logs[c.logs.length - 1] || {}).t)) + '</span></span><span class="chev">' + IC(I_CHEV) + '</span></button>';
+const card = (c, sub) => '<button class="item rowi" data-open="' + c.id + '"><span class="av">' + esc((c.name || '?').charAt(0)) + '</span><span class="mid"><span style="display:flex;align-items:center;gap:6px"><span class="name">' + esc(c.name) + '</span>' + stepTag(c.step) + '</span><span class="mute">' + esc(sub || (c.site + ' · ' + ((c.logs[c.logs.length - 1] || {}).t || '기록 없음'))) + '</span></span><span class="chev">' + IC(I_CHEV) + '</span></button>';
 const meName = () => me.name || '○○○ 실장';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -1242,11 +1255,33 @@ function lsNext(c) {
   return ['', (last.d ? last.d + ' · ' : '') + (last.t || '')];
 }
 const LS_TAG = { '통화함': 't1', '자료 보냄': 't2', '방문 약속': 't1', '방문함': 't4', '계약': 't4', '보류': 't5' };
+/* 손님 여러 명 지우기: DEL은 고른 손님 id 모음 (null이면 평소 목록) */
+let DEL = null;
+function delCust(ids) {
+  const before = db, gone = db.filter((c) => ids.includes(c.id)); if (!gone.length) return;
+  db = db.filter((c) => !ids.includes(c.id)); DEL = null; save(); go('list');
+  const old = $('undoBar'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'undoBar'; el.className = 'undo'; el.setAttribute('role', 'status');
+  el.innerHTML = '<span>' + (gone.length === 1 ? esc(gone[0].name) + ' 손님을' : gone.length + '명을') + ' 지웠어요</span><button>되돌리기</button>';
+  document.body.append(el); const tm = setTimeout(() => el.remove(), 10000);
+  el.querySelector('button').onclick = () => { clearTimeout(tm); el.remove(); db = db.filter((c) => !before.includes(c)).concat(before.filter((c) => gone.includes(c) || db.includes(c))); save(); render(); toast('되돌렸어요'); };
+}
+function delAsk(ids) {
+  const g = db.filter((c) => ids.includes(c.id)); if (!g.length) return;
+  showConfirm(g.length === 1 ? g[0].name + ' 손님을 지울까요?' : g.length + '명을 지울까요?', (g.length > 1 ? g.slice(0, 5).map((c) => c.name).join(', ') + (g.length > 5 ? ' 외 ' + (g.length - 5) + '명' : '') + '. ' : '') + '상담 기록도 함께 지워져요.', () => delCust(ids));
+  const ok = $('cfOk'); ok.textContent = '지우기'; ok.style.background = '#C2382B';
+}
+function delSync() {
+  document.querySelectorAll('[data-delpick]').forEach((b) => b.setAttribute('aria-pressed', String(DEL.has(b.dataset.delpick))));
+  const all = [...document.querySelectorAll('[data-delpick]')], go = $('delGo'), al = $('delAll'); if (!go) return;
+  go.disabled = !DEL.size; go.textContent = DEL.size ? DEL.size + '명 지우기' : '손님을 골라 주세요';
+  al.textContent = all.length && all.every((b) => DEL.has(b.dataset.delpick)) ? '모두 풀기' : '모두 고르기';
+}
 function lsRow(c, showSite, rd) {
   const nx = lsNext(c), tag = c.miss && !['계약', '보류'].includes(c.step) ? ['t3', '부재중 ' + c.miss + '회'] : [LS_TAG[c.step] || 't5', c.step];
-  return '<div class="ls-row"><button class="ls-main" data-open="' + c.id + '"><span class="av">' + esc((c.name || '?')[0]) + '</span><span class="ls-m"><span class="ls-top"><b>' + esc(c.name) + '</b><span class="ls-tg ' + tag[0] + '">' + esc(tag[1]) + '</span></span>' +
+  return '<div class="ls-row"><button class="ls-main" ' + (DEL ? 'data-delpick="' + c.id + '" aria-pressed="' + DEL.has(c.id) + '"><span class="ls-ck">✓</span>' : 'data-open="' + c.id + '">') + '<span class="av">' + esc((c.name || '?')[0]) + '</span><span class="ls-m"><span class="ls-top"><b>' + esc(c.name) + '</b><span class="ls-tg ' + tag[0] + '">' + esc(tag[1]) + '</span></span>' +
     '<small>' + (rd ? '<span class="ls-rd">' + (rd.getMonth() + 1) + '/' + rd.getDate() + ' 등록</span>' : '') + '<span class="' + nx[0] + '">' + esc(nx[1]) + '</span>' + (showSite && c.site !== curSite().name ? ' · ' + esc(c.site) : '') + '</small></span></button>' +
-    (c.phone ? '<a class="ls-call" href="tel:' + esc(digits(c.phone)) + '" aria-label="' + esc(c.name) + ' 전화">' + IC(I_PHONE) + '</a>' : '') + '</div>';
+    (c.phone && !DEL ? '<a class="ls-call" href="tel:' + esc(digits(c.phone)) + '" aria-label="' + esc(c.name) + ' 전화">' + IC(I_PHONE) + '</a>' : '') + '</div>';
 }
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', CHO1 = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
 const choOf = (n) => { const ch = String(n || '').charCodeAt(0); if (ch >= 0xAC00 && ch <= 0xD7A3) { const x = CHO[Math.floor((ch - 0xAC00) / 588)]; return CHO1[x] || x; } return '#'; };
@@ -1283,7 +1318,10 @@ function vList() {
   const base = scope.filter(match);
   const chips = '<div class="ls-chips">' + LS_STAGES.map(([k, l]) => { const n = base.filter((c) => lsStage(c, k)).length; return (k === 'all' || n) ? '<button data-lstage="' + k + '" aria-pressed="' + (stg === k) + '">' + l + '<i>' + n + '</i></button>' : ''; }).join('') + '</div>';
   const list = base.filter((c) => lsStage(c, stg));
-  const head = '<div class="ls-head"><h1>고객</h1><span class="dt">' + db.length + '명</span></div>' +
+  const rowsOn = mode !== 'site' || q || open;
+  const allOn = DEL && list.length && list.every((c) => DEL.has(c.id));
+  const head = (DEL ? '<div class="ls-delbar"><button class="btn" id="delAll">' + (allOn ? '모두 풀기' : '모두 고르기') + '</button><button class="btn go" id="delGo"' + (DEL.size ? '' : ' disabled') + '>' + (DEL.size ? DEL.size + '명 지우기' : '손님을 골라 주세요') + '</button></div>' : '') +
+    '<div class="ls-head"><h1>' + (DEL ? '지울 손님 고르기' : '고객') + '</h1>' + (DEL ? '' : '<span class="dt">' + db.length + '명</span>') + (DEL ? '<button class="ls-delgo" data-delmode="0">취소</button>' : rowsOn && list.length ? '<button class="ls-delgo" data-delmode="1">🗑 지우기</button>' : '') + '</div>' +
     '<div class="aw-seg ls-seg3"><button data-lview="name" aria-selected="' + (mode === 'name') + '">' + IC(I_USER) + '이름순</button><button data-lview="date" aria-selected="' + (mode === 'date') + '">' + IC('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>') + '날짜별</button><button data-lview="site" aria-selected="' + (mode === 'site') + '">' + IC(I_SITE) + '현장별</button></div>' +
     '<input class="t" id="q" type="search" placeholder="이름, 번호, 메모로 찾기" value="' + esc(q) + '" aria-label="고객 찾기">';
   const empty = '<div class="hm-empty"><img src="img/hi.webp" alt=""><span>' + (q ? '찾는 손님이 없어요' : '이 단계 손님이 없어요') + '</span></div>';
@@ -2274,7 +2312,7 @@ function vDetail() {
   const logs = c.logs.slice().reverse(), all = S.get('bs_logall', false);
   return '<div class="dt-top">' + back('list', '고객').replace('<div class="bar">', '<div class="bar" style="flex:1">') + '<button class="dt-edit" data-edit="1">✏️ 정보 고치기</button></div>' +
     '<section class="dt-who"><span class="av">' + esc((c.name || '?').charAt(0)) + '</span><div class="dt-wi"><div><b class="dt-nm">' + esc(c.name) + '</b><span class="ls-tg ' + tag[0] + '">' + esc(tag[1]) + '</span></div>' +
-    (c.phone ? '<a class="dt-ph" href="tel:' + esc(digits(c.phone)) + '">' + IC(I_PHONE) + esc(c.phone) + '</a>' : '') + '<div class="dt-meta">' + esc(meta) + '</div>' + (extra ? '<div class="dt-tags">' + extra + '</div>' : '') + '</div></section>' +
+    (c.phone ? '<a class="dt-ph" href="tel:' + esc(digits(c.phone)) + '">' + IC(I_PHONE) + esc(c.phone) + '</a>' : '') + '<button class="dt-meta" data-edit="1">' + esc(meta || '정보 넣기') + '</button>' + (extra ? '<div class="dt-tags">' + extra + '</div>' : '') + '</div></section>' +
     '<section class="dt-now k-' + nw[0] + '"><small>지금 상황</small><b>' + esc(nw[1]) + '</b><span class="dt-sub">' + esc(nw[2]) + '</span>' + (nw[3] ? '<div class="dt-nb">' + nw[3] + '</div>' : '') + '</section>' +
     '<div class="dt-q"><a href="tel:' + esc(digits(c.phone)) + '"><i>' + IC(I_PHONE) + '</i>전화</a><button data-msgfor="' + c.id + '"><i>' + IC(I_MSG) + '</i>자료 문자</button><button data-remind="' + c.id + '"><i>' + IC(I_PIN) + '</i>방문 안내</button><button data-report="' + c.id + '"><i>' + IC('<path d="M9 5h6M9 12h6M9 16h4"/><rect x="4" y="3" width="16" height="18" rx="2"/>') + '</i>피드백 정리</button></div>' +
     '<button class="btn dt-cost" data-cost="1">🧮 이 손님 분양계산기</button>' +
@@ -2282,27 +2320,37 @@ function vDetail() {
     FLOW.map((st, i) => '<button data-step="' + st + '" class="' + (at >= 0 && i <= at ? 'done' : '') + (i === at ? ' now' : '') + '" aria-pressed="' + (c.step === st) + '"><span class="dt">' + (at >= 0 && i < at ? '✓' : i + 1) + '</span>' + st + '</button>').join('') + '</div>' +
     '<div class="dt-two"><button data-dsheet="visit">🏠 방문 약속 잡기' + (c.visitAt && c.step === '방문 약속' ? '<small>' + esc(visitLabel(c)) + '</small>' : '') + '</button><button data-dsheet="call">🔁 다시 연락할 날' + (c.callAt ? '<small>' + esc(whenLabel(c.callAt, c.callTime)) + '</small>' : '') + '</button></div>' +
     '<button class="dt-hold" data-step="' + (c.step === '보류' ? '통화함' : '보류') + '">' + (c.step === '보류' ? '보류 풀기' : '⏸ 보류로 두기') + '</button></section>' +
-    '<section class="dt-card"><div class="dt-h">기록<span>최근 순</span></div>' +
+    '<section class="dt-card"><div class="dt-h">기록<span>누르면 고칠 수 있어요</span></div>' +
     '<textarea class="t" id="newLog" placeholder="상담 내용, 기억할 것을 적어 주세요" aria-label="메모" style="min-height:56px"></textarea>' +
     (memoOpen ? '<div class="chips2" style="margin-top:8px">' + MEMO_CHIPS.map((w) => '<button class="chipb" data-chip="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div>' : '') +
     '<div class="dt-mrow"><button class="dt-chipt" data-memochips="1">' + (memoOpen ? '자주 쓰는 말 접기 ▲' : '자주 쓰는 말 ▼') + '</button><button class="btn main" id="addLog">메모 저장</button></div>' +
-    '<div class="tl" style="margin-top:12px">' + logs.map((l, k) => '<div class="log"' + (k >= 5 && !all ? ' hidden' : '') + '><span class="mute" style="font-size:13px">' + esc(l.d) + '</span><span>' + esc(l.t) + '</span></div>').join('') + '</div>' +
+    '<div class="tl" style="margin-top:12px">' + logs.map((l, k) => '<div class="log"' + (k >= 5 && !all ? ' hidden' : '') + '><button class="log-b" data-logedit="' + (c.logs.length - 1 - k) + '"><span class="log-h"><span class="mute" style="font-size:13px">' + esc(l.d) + '</span><span class="log-e">✏️ 고치기</span></span><span class="log-t">' + esc(l.t) + '</span></button></div>').join('') + '</div>' +
     (c.logs.length > 5 ? '<button class="btn ghost sm" data-logall="1" style="width:100%">' + (all ? '최근 것만 보기' : '지난 기록 모두 보기 (' + c.logs.length + '개)') + '</button>' : '') + '</section>';
+}
+/* 고친 뒤 다시 그릴 때, 적다 만 메모는 그대로 둔다 */
+function reDetail() { const v = $('newLog') ? $('newLog').value : ''; closePlus(); render(); if (v && $('newLog')) $('newLog').value = v; }
+let LE = null;
+function logSheet(c, l) {
+  LE = { c, l };
+  openSheet('<div class="ds-hd"><b>✏️ 기록 고치기</b><span>' + esc(c.name) + ' 손님 · ' + esc(l.d) + '</span></div>' +
+    '<textarea class="t" id="le_text" aria-label="기록 내용" style="min-height:150px;font-size:17px;line-height:1.6">' + esc(l.t) + '</textarea>' +
+    '<button class="btn main" id="le_save">저장하기</button><button class="btn" id="le_del" style="color:#C2382B">이 기록 지우기</button>');
 }
 function dtSheet(kind) {
   const c = cust(curId); if (!c) return;
   if (kind === 'visit') {
     const d0 = c.visitAt ? c.visitAt.slice(0, 10) : ymd(new Date(Date.now() + 864e5)), t0 = c.visitAt ? c.visitAt.slice(11, 16) : '14:00';
+    const on = c.step === '방문 약속' && c.visitAt;
     const quick = [['내일 오전 11시', 1, '11:00'], ['내일 오후 2시', 1, '14:00'], ['모레 오후 2시', 2, '14:00'], ['이번 토요일 오후 2시', (6 - new Date().getDay()) || 7, '14:00']];
     openSheet('<div class="ds-hd"><b>🏠 방문 약속</b><span>' + esc(c.name) + ' 손님</span></div>' +
       '<div class="chips2">' + quick.map(([l, n, tm]) => '<button class="chipb" data-vq="' + ymd(new Date(Date.now() + n * 864e5)) + '|' + tm + '">' + l + '</button>').join('') + '</div>' +
       '<div class="aw-when"><input class="t" type="date" id="vDate" value="' + esc(d0) + '" aria-label="방문 날짜"><input class="t" type="time" id="vTime" value="' + esc(t0) + '" aria-label="방문 시간"></div>' +
-      '<button class="btn main" id="setVisit">약속 넣기</button>');
+      '<button class="btn main" id="setVisit">' + (on ? '약속 바꾸기' : '약속 넣기') + '</button>' + (on ? '<button class="btn" id="clrVisit" style="color:#C2382B">약속 취소하기</button>' : ''));
   } else {
     openSheet('<div class="ds-hd"><b>🔁 다시 연락할 날</b><span>' + esc(c.name) + ' 손님</span></div>' +
       '<div class="chips2">' + retryOpts().concat([['3일 뒤', { d: ymd(new Date(Date.now() + 3 * 864e5)), t: '' }], ['일주일 뒤', { d: ymd(new Date(Date.now() + 7 * 864e5)), t: '' }]]).map(([l, v]) => '<button class="chipb" data-cq="' + v.d + '|' + v.t + '">' + l + '</button>').join('') + '</div>' +
       '<div class="aw-when"><input class="t" type="date" id="cDate" value="' + esc(c.callAt || ymd(new Date(Date.now() + 3 * 864e5))) + '" aria-label="다시 연락할 날"><input class="t" type="time" id="cTime" value="' + esc(c.callTime || '') + '" aria-label="시간 (비워도 돼요)"></div>' +
-      '<button class="btn main" id="setCall">날짜 넣기</button>' + (c.callAt ? '<button class="btn" data-ics="' + c.id + '">📅 폰 달력에도 넣기 (알림)</button>' : ''));
+      '<button class="btn main" id="setCall">' + (c.callAt ? '날짜 바꾸기' : '날짜 넣기') + '</button>' + (c.callAt ? '<button class="btn" id="clrCall" style="color:#C2382B">날짜 지우기</button><button class="btn" data-ics="' + c.id + '">📅 폰 달력에도 넣기 (알림)</button>' : ''));
   }
 }
 function parseCall(text) {
@@ -2550,7 +2598,7 @@ function vMatch() {
     '<div class="card" style="display:flex;flex-direction:column;gap:10px"><label class="l">새 현장 이름<input class="t" id="x_site" value="' + esc(S.get('bs_xs', '')) + '" placeholder="예: 대구 ○○ 아파트"></label>' +
     '<label class="l">찾을 조건 (띄어쓰기로 여러 개)<input class="t" id="x_kw" value="' + esc(kw) + '" placeholder="예: 달서구 84 실거주"></label></div>' +
     '<h2>맞는 예전 고객 ' + hits.length + '명</h2>' +
-    (hits.map((c) => '<button class="chk" data-sel="' + c.id + '" aria-pressed="' + !!sel[c.id] + '"><span class="box">' + (sel[c.id] ? '✓' : '') + '</span><span><span class="name" style="display:block">' + esc(c.name) + '</span><span class="mute">' + esc(c.area + ' · ' + (c.logs[c.logs.length - 1] || {}).t) + '</span></span></button>').join('') || '<div class="empty">조건에 맞는 고객이 없어요.</div>') +
+    (hits.map((c) => '<button class="chk" data-sel="' + c.id + '" aria-pressed="' + !!sel[c.id] + '"><span class="box">' + (sel[c.id] ? '✓' : '') + '</span><span><span class="name" style="display:block">' + esc(c.name) + '</span><span class="mute">' + esc(c.area + ' · ' + ((c.logs[c.logs.length - 1] || {}).t || '기록 없음')) + '</span></span></button>').join('') || '<div class="empty">조건에 맞는 고객이 없어요.</div>') +
     (n ? '<div class="mute">글자를 눌러 고칠 수 있어요</div><textarea class="msg" id="x_text" aria-label="새 현장 안내 문자">' + esc('○○님, 안녕하세요. 전에 상담드렸던 ' + meName() + '입니다.\n' + (S.get('bs_xs', '') || '새 현장') + ' 소식이 있어 먼저 연락드려요. 전에 말씀하신 조건과 맞는 부분이 있어서요.\n편하실 때 통화 가능하실까요?') + '</textarea><button class="btn main" id="x_copy">' + n + '명에게 보낼 문자 복사</button><div class="note">이름(○○)은 보낼 때 고객마다 바꿔 주세요.</div><div class="ok" id="x_ok"></div>' : '');
 }
 
@@ -3479,6 +3527,15 @@ document.addEventListener('click', (e) => {
   }
   if (ds.sel) { const s = S.get('bs_sel', {}); s[ds.sel] = !s[ds.sel]; S.set('bs_sel', s); render(); return; }
   if (t.id === 'addLog') { const v = $('newLog').value.trim(); if (!v) { $('newLog').focus(); return; } cust(curId).logs.push({ d: today(), t: v }); save(); render(); toast('메모를 저장했어요'); return; }
+  if (ds.delmode) { const u = $('undoBar'); if (u) u.remove(); DEL = ds.delmode === '1' ? new Set() : null; render(); return; }
+  if (ds.delpick) { if (DEL.has(ds.delpick)) DEL.delete(ds.delpick); else DEL.add(ds.delpick); delSync(); return; }
+  if (t.id === 'delAll') { const ids = [...document.querySelectorAll('[data-delpick]')].map((b) => b.dataset.delpick), on = ids.every((x) => DEL.has(x)); ids.forEach((x) => on ? DEL.delete(x) : DEL.add(x)); delSync(); return; }
+  if (t.id === 'delGo') { delAsk([...DEL]); return; }
+  if (ds.logedit) { const c = cust(curId), l = c && c.logs[+ds.logedit]; if (l) logSheet(c, l); return; }
+  if (t.id === 'le_save') { const v = $('le_text').value.trim(); if (!v) { $('le_text').focus(); toast('내용을 적어 주세요'); return; } LE.l.t = v; save(); reDetail(); toast('기록을 고쳤어요'); return; }
+  if (t.id === 'le_del') { const { c, l } = LE; closePlus(); showConfirm('이 기록을 지울까요?', '지우면 되돌릴 수 없어요.', () => { c.logs = c.logs.filter((x) => x !== l); save(); reDetail(); toast('기록을 지웠어요'); }); const ok = $('cfOk'); if (ok) { ok.textContent = '지우기'; ok.style.background = '#C2382B'; } return; }
+  if (t.id === 'clrVisit') { const c = cust(curId); c.logs.push({ d: today(), t: '방문 약속 취소: ' + visitLabel(c) }); c.visitAt = ''; c.visit = ''; c.step = c.logs.some((l) => /^자료 문자 보냄/.test(l.t)) ? '자료 보냄' : '통화함'; save(); reDetail(); toast('방문 약속을 취소했어요'); return; }
+  if (t.id === 'clrCall') { const c = cust(curId); c.callAt = ''; c.callTime = ''; save(); reDetail(); toast('다시 연락할 날을 지웠어요'); return; }
   if (ds.chip) { const ta = $('newLog'); if (ta) { ta.value = (ta.value.trim() ? ta.value.trim() + ', ' : '') + ds.chip; t.setAttribute('aria-pressed', 'true'); } return; }
   if (ds.logall) { S.set('bs_logall', !S.get('bs_logall', false)); render(); return; }
   if (ds.edit) { go('edit'); return; }
@@ -3492,7 +3549,7 @@ document.addEventListener('click', (e) => {
     if (before !== c.site) c.logs.push({ d: today(), t: '현장 이동: ' + before + ' → ' + c.site });
     save(); go('detail', c.id); toast('정보를 고쳤어요'); return;
   }
-  if (t.id === 'editDel') { const c = cust(curId); showConfirm(c.name + ' 손님을 지울까요?', '상담 기록까지 모두 지워지고 되돌릴 수 없어요.', () => { db = db.filter((x) => x !== c); save(); go('list'); toast('지웠어요'); }); const ok = $('cfOk'); if (ok) { ok.textContent = '지우기'; ok.style.background = '#C2382B'; } return; }
+  if (t.id === 'editDel') { delAsk([curId]); return; }
   if (t.id === 'addSave') {
     const g = (k) => ($('a_' + k) ? $('a_' + k).value.trim() : '');
     if (!g('phone') && g('paste')) { const r = parseCall(g('paste')); if (r.phone) $('a_phone').value = r.phone; if (r.name && !g('name')) $('a_name').value = r.name; }
