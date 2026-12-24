@@ -176,6 +176,8 @@ textarea.msg:focus{border-color:var(--acc)}
 .steps button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .tl{margin-top:8px;border-left:2px solid var(--line);margin-left:6px}
 .log{position:relative;display:flex;flex-direction:column;gap:2px;padding:6px 0 12px 16px}
+.ls-main{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ls-main.hold{background:var(--bg);border-radius:12px}
 .ls-delgo{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:700}
 .ls-ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-weight:800;font-size:15px;color:transparent}
 .ls-main[aria-pressed=true] .ls-ck{background:#C2382B;border-color:#C2382B;color:#fff}
@@ -1268,9 +1270,23 @@ function delCust(ids) {
 }
 function delAsk(ids) {
   const g = db.filter((c) => ids.includes(c.id)); if (!g.length) return;
-  showConfirm(g.length === 1 ? g[0].name + ' 손님을 지울까요?' : g.length + '명을 지울까요?', (g.length > 1 ? g.slice(0, 5).map((c) => c.name).join(', ') + (g.length > 5 ? ' 외 ' + (g.length - 5) + '명' : '') + '. ' : '') + '상담 기록도 함께 지워져요.', () => delCust(ids));
-  const ok = $('cfOk'); ok.textContent = '지우기'; ok.style.background = '#C2382B';
+  showConfirm(g.length === 1 ? g[0].name + ' 고객을 삭제하시겠습니까?' : g.length + '명을 지울까요?', (g.length > 1 ? g.slice(0, 5).map((c) => c.name).join(', ') + (g.length > 5 ? ' 외 ' + (g.length - 5) + '명' : '') + '. ' : '') + '상담 기록도 함께 지워져요.', () => delCust(ids));
+  const ok = $('cfOk'); ok.textContent = g.length === 1 ? '삭제' : '지우기'; ok.style.background = '#C2382B';
 }
+/* 고객 목록에서 손님을 길게 누르면 삭제 묻기. 밀어서 내리는 중이면 취소하고, 손 뗄 때 손님 화면이 열리지 않게 막는다 */
+let lpT = 0, lpB = null, lpX = 0, lpY = 0, lpDone = false;
+const lpOff = () => { clearTimeout(lpT); if (lpB) lpB.classList.remove('hold'); lpB = null; };
+document.addEventListener('pointerdown', (e) => {
+  lpOff(); lpDone = false;
+  const b = view === 'list' && !DEL && e.isPrimary && !e.button && e.target.closest && e.target.closest('.ls-main[data-open]'); if (!b) return;
+  lpB = b; lpX = e.clientX; lpY = e.clientY; b.classList.add('hold');
+  lpT = setTimeout(() => { const id = b.dataset.open; lpOff(); lpDone = true; if (navigator.vibrate) navigator.vibrate(25); delAsk([id]); }, 600);
+});
+document.addEventListener('pointermove', (e) => { if (lpB && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) lpOff(); });
+['pointerup', 'pointercancel'].forEach((n) => document.addEventListener(n, lpOff));
+document.addEventListener('scroll', lpOff, true);
+document.addEventListener('contextmenu', (e) => { if (view === 'list' && e.target.closest && e.target.closest('.ls-main')) e.preventDefault(); });
+document.addEventListener('click', (e) => { if (lpDone) { lpDone = false; e.preventDefault(); e.stopPropagation(); } }, true);
 function delSync() {
   document.querySelectorAll('[data-delpick]').forEach((b) => b.setAttribute('aria-pressed', String(DEL.has(b.dataset.delpick))));
   const all = [...document.querySelectorAll('[data-delpick]')], go = $('delGo'), al = $('delAll'); if (!go) return;
